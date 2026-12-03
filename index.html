@@ -63,7 +63,7 @@
       <div class="metric"><b>50+</b><span>peer-reviewed papers</span></div>
       <div class="metric"><b>3</b><span>books, two with Springer</span></div>
       <div class="metric"><b>25+</b><span>years in EDA research</span></div>
-      <div class="metric"><b id="n-projects">11</b><span>active research projects</span></div>
+      <div class="metric"><b>11</b><span>active research projects</span></div>
     </div>
   </div>
 </section>
@@ -178,25 +178,277 @@
     <p class="kicker">02 / Papers and books</p>
     <h2>Publications</h2>
 
-    <div id="new-papers" hidden>
+    <div id="new-papers">
       <h3 class="sub"><span class="pulse-dot"></span>New papers</h3>
-      <ol class="pubs" id="featured-list"></ol>
+      <ol class="pubs">
+        <li class="pub">
+          <div class="pub-title">Remarks around 50 lines of NESL: a short language-model inference engine, and where it meets Ollama</div>
+          <div class="pub-meta">S. Koranne. <span class="venue">Technical note</span>, 2026.</div>
+          <div class="pub-links"><span class="badge">Preprint</span> <a href="papers/2026-nesl-qwen50.pdf">PDF</a> <a href="nesl50.html">Story</a></div>
+          <div class="pub-intro">
+            <p>Most modern LLM inference stacks rely on massive, hand-tuned layers of Go, C++, custom CUDA kernels, and per-quantization specializations. Inspired by Alberty, Carstensen, and Funken’s classic 1999 50-line finite element solver, we asked a different question: What happens when you express pure transformer mathematics in a 1990s nested data-parallel vector language and let classical vector compiler machinery do the heavy lifting?</p>
+            <p>Running Qwen2.5-7B-Instruct on an NVIDIA GB10 (128 GB LPDDR5x), our 50-line NESL program (<code>qwen50.nesl</code>) contains zero CUDA code, zero manual memory management, and zero weight-format conditionals—yet matches or beats hand-engineered inference stacks right at the hardware memory-bandwidth ceiling:</p>
+            <ul class="highlights">
+              <li><strong>4-Bit Decoding Parity (with 15% Less Memory Traffic)</strong><span>Hits 45.0 tokens/s (64 tokens) using <code>Q4_0</code> (4.0 GB/token), matching Ollama <code>Q4_K_M</code> (45.0 tokens/s, 4.7 GB/token) while reading 15% fewer bytes per token. With PolarQuant key compression enabled, throughput climbs to 45.8 tokens/s (64 tokens) and 44.5 tokens/s (1,024 tokens)—edging out Ollama&#x27;s 45.2 and 45.0 tokens/s.</span></li>
+              <li><strong>16-Bit Memory-Floor Performance</strong><span>Delivers 15.0 tokens/s in <code>BF16</code>, standing shoulder-to-shoulder with Modular MAX (16.1 tokens/s) and Ollama <code>F16</code> (16.3 tokens/s) with zero model-specific GPU kernels.</span></li>
+              <li><strong>Classical Vector Compiler Machinery (<code>NESL</code> → <code>VCODE</code> → <code>vx-cpp</code>)</strong><span>Flattens nested data parallelism into flat vector operations, fuses consecutive elementwise ops and gathers into runtime-compiled CUDA kernels (NVRTC), and lowers matrix-vector products into tiled, warp-scheduled GEMV kernels (<code>dp4a</code> int8 activations, block-per-row scheduling, and tuned FP32/FMA pipes).</span></li>
+              <li><strong>Zero-Copy Execution &amp; 96.4% GPU Utilization</strong><span>Proves KV-cache index writes are injective for in-place updates without buffer copies and keeps derived token IDs strictly device-resident—eliminating per-step host read-backs and keeping the GB10 GPU busy 96.4% of the time.</span></li>
+            </ul>
+            <p class="outro">You don’t need tens of thousands of lines of brittle, architecture-specific GPU glue code to run modern LLMs at hardware speed. Classical vector compilers already solved the hard part decades ago.</p>
+            <ul class="tags"><li>LLM</li><li>Compilers</li><li>GPU computing</li><li>NVIDIA GB10</li><li>NESL</li><li>Ollama</li><li>Modular MAX</li><li>Qwen</li></ul>
+          </div>
+          <details><summary>Abstract</summary><p>Alberty, Carstensen and Funken showed in 1999 that a complete finite element solver fits in about 50 lines of Matlab once the right data structures and the right vectorised operations are chosen, and that such a short program is the best way to explain what a finite element code does. This note applies the same idea to large-language-model inference. Fifty lines of NESL, a nested data-parallel language, run greedy decoding of Qwen2.5-7B-Instruct on an NVIDIA GB10. They hold the whole forward pass, the key–value cache and the decode loop. The program names no GPU construct: kernels, fusion, the choice of matrix–vector kernel, 4-bit weights and device placement come from the NESL compiler and the VCODE runtime. We explain the program line by line, map every part of it onto the corresponding part of Ollama, and report its speed: 45.0 tokens/s with 4-bit weights, against 45.0 for Ollama&#x27;s Q4_K_M model on the same machine, and 15.0 tokens/s with BF16 weights, against 16.3 for Ollama F16.</p></details>
+        </li>
+        <li class="pub">
+          <div class="pub-title">Reimplementing VCODE and CVL for NESL: Fortran, Julia, and CUDA Runtimes, with @nesl in Julia, and a Case for Nested Data Parallelism</div>
+          <div class="pub-meta">S. Koranne. <span class="venue">Technical report, 85 pages</span>, 2026.</div>
+          <div class="pub-links"><span class="badge">Preprint</span> <a href="papers/2026-nesl-vcode-reimpl.pdf">PDF</a></div>
+          <ul class="tags"><li>NESL</li><li>VCODE</li><li>Compilers</li><li>Fortran</li><li>Julia</li><li>CUDA</li></ul>
+          <details><summary>Abstract</summary><p>Nested data parallelism (NDP), as realized in NESL, offers a concise, portable model for irregular parallel computation: programmers write nested sequence comprehensions, and a flattening compiler produces vector code (VCODE) executed by a vector runtime (CVL). This paper documents a modern reimplementation of the NESL back end: new VCODE/CVL-style runtimes in modern Fortran (primary, with CPU/OpenMP and GPU-oriented paths), C++/CUDA (with ISPC/JIT fusion work), and Julia (KernelAbstractions/CUDA.jl paths), together with a shared front end. We describe architecture, semantics, and verification against the historical reference interpreter, report end-to-end execution of NESL programs through the new back end, and present a Julia @nesl macro that brings NESL-style flattened nested parallelism into plain Julia without emitting VCODE. We argue for NDP through language features, worked examples, and measured runtimes, and we provide a detailed mapping from Fortran array intrinsics to VCODE/VCODE-X operations, including examples, proposals for complex numeric types, and discussion of elemental math in VCODE.</p></details>
+        </li>
+      </ol>
     </div>
 
     <h3 class="sub">Books</h3>
-    <ol class="pubs" id="book-list"></ol>
+    <ol class="pubs" id="book-list">
+      <li class="pub">
+        <div class="pub-title">Practical Programming on the Blackwell GPU</div>
+        <div class="pub-meta">S. Koranne. <span class="venue">Draft of December 1, 2026, 721 pages. A GPU reading of Practical Programming on the Cell Broadband Engine, measured on four machines</span>, 2026.</div>
+        <div class="pub-links"><span class="badge">Book</span> <a href="papers/2026-blackwell-gpu-book-draft.pdf">PDF</a> <a href="https://github.com/skoranne/ProgrammingTheBlackwellGPU" rel="noopener">Code</a></div>
+      </li>
+      <li class="pub">
+        <div class="pub-title">Open Source Tools for Scientists and Engineers</div>
+        <div class="pub-meta">S. Koranne. <span class="venue">Springer</span>, 2010.</div>
+      </li>
+      <li class="pub">
+        <div class="pub-title">Practical Computing on the Cell Broadband Engine</div>
+        <div class="pub-meta">S. Koranne. <span class="venue">Springer</span>, 2009.</div>
+      </li>
+    </ol>
 
     <h3 class="sub">Papers and theses</h3>
-    <div class="pub-tools">
-      <label class="search">
-        <span class="visually-hidden">Search publications</span>
-        <input id="pub-search" type="search" placeholder="Search title, author, venue" autocomplete="off">
-      </label>
-      <div class="chips" id="pub-topics" role="group" aria-label="Filter by topic"></div>
+    <div class="year-group">
+      <h4>2026</h4>
+      <ol class="pubs">
+        <li class="pub">
+          <div class="pub-title">Remarks around 50 lines of NESL: a short language-model inference engine, and where it meets Ollama</div>
+          <div class="pub-meta">S. Koranne. <span class="venue">Technical note</span>, 2026.</div>
+          <div class="pub-links"><span class="badge">Preprint</span> <a href="papers/2026-nesl-qwen50.pdf">PDF</a> <a href="nesl50.html">Story</a></div>
+          <details><summary>Abstract</summary><p>Alberty, Carstensen and Funken showed in 1999 that a complete finite element solver fits in about 50 lines of Matlab once the right data structures and the right vectorised operations are chosen, and that such a short program is the best way to explain what a finite element code does. This note applies the same idea to large-language-model inference. Fifty lines of NESL, a nested data-parallel language, run greedy decoding of Qwen2.5-7B-Instruct on an NVIDIA GB10. They hold the whole forward pass, the key–value cache and the decode loop. The program names no GPU construct: kernels, fusion, the choice of matrix–vector kernel, 4-bit weights and device placement come from the NESL compiler and the VCODE runtime. We explain the program line by line, map every part of it onto the corresponding part of Ollama, and report its speed: 45.0 tokens/s with 4-bit weights, against 45.0 for Ollama&#x27;s Q4_K_M model on the same machine, and 15.0 tokens/s with BF16 weights, against 16.3 for Ollama F16.</p></details>
+        </li>
+        <li class="pub">
+          <div class="pub-title">Reimplementing VCODE and CVL for NESL: Fortran, Julia, and CUDA Runtimes, with @nesl in Julia, and a Case for Nested Data Parallelism</div>
+          <div class="pub-meta">S. Koranne. <span class="venue">Technical report, 85 pages</span>, 2026.</div>
+          <div class="pub-links"><span class="badge">Preprint</span> <a href="papers/2026-nesl-vcode-reimpl.pdf">PDF</a></div>
+          <details><summary>Abstract</summary><p>Nested data parallelism (NDP), as realized in NESL, offers a concise, portable model for irregular parallel computation: programmers write nested sequence comprehensions, and a flattening compiler produces vector code (VCODE) executed by a vector runtime (CVL). This paper documents a modern reimplementation of the NESL back end: new VCODE/CVL-style runtimes in modern Fortran (primary, with CPU/OpenMP and GPU-oriented paths), C++/CUDA (with ISPC/JIT fusion work), and Julia (KernelAbstractions/CUDA.jl paths), together with a shared front end. We describe architecture, semantics, and verification against the historical reference interpreter, report end-to-end execution of NESL programs through the new back end, and present a Julia @nesl macro that brings NESL-style flattened nested parallelism into plain Julia without emitting VCODE. We argue for NDP through language features, worked examples, and measured runtimes, and we provide a detailed mapping from Fortran array intrinsics to VCODE/VCODE-X operations, including examples, proposals for complex numeric types, and discussion of elemental math in VCODE.</p></details>
+        </li>
+      </ol>
     </div>
-    <p class="small" id="pub-count" aria-live="polite"></p>
-    <div id="pub-list"></div>
-    <noscript><p>The publication list is rendered from <a href="data/publications.js">data/publications.js</a>; enable JavaScript to see it here.</p></noscript>
+    <div class="year-group">
+      <h4>2019</h4>
+      <ol class="pubs">
+        <li class="pub">
+          <div class="pub-title">High-Order Finite Difference Methods for Nonlinear Optical Media</div>
+          <div class="pub-meta">S. Koranne. <span class="venue">MS thesis (Mathematics), Oregon State University</span>, 2019.</div>
+          <div class="pub-links"><span class="badge">Thesis</span></div>
+        </li>
+      </ol>
+    </div>
+    <div class="year-group">
+      <h4>2014</h4>
+      <ol class="pubs">
+        <li class="pub">
+          <div class="pub-title">Online Streaming of Intersection Graph</div>
+          <div class="pub-meta">S. Koranne. <span class="venue">SIAM Conference on Discrete Mathematics</span>, 2014.</div>
+        </li>
+        <li class="pub">
+          <div class="pub-title">Constructing Small-Signal Equivalent Impedances Using Ellipsoidal Norms</div>
+          <div class="pub-meta">S. Koranne. <span class="venue">International Symposium on Quality Electronic Design (ISQED)</span>, 2014.</div>
+        </li>
+        <li class="pub">
+          <div class="pub-title">Design and Implementation of a Distributed Spatial Data Structure</div>
+          <div class="pub-meta">S. Koranne. <span class="venue">SIAM Conference on Parallel Processing for Scientific Computing (poster)</span>, 2014.</div>
+          <div class="pub-links"><span class="badge">Poster</span></div>
+        </li>
+      </ol>
+    </div>
+    <div class="year-group">
+      <h4>2013</h4>
+      <ol class="pubs">
+        <li class="pub">
+          <div class="pub-title">Data-Parallel Implementation of Quadrature Methods for Complex Numbers</div>
+          <div class="pub-meta">S. Koranne. <span class="venue">WPEA</span>, 2013.</div>
+        </li>
+        <li class="pub">
+          <div class="pub-title">Application of Sparse Tensors for Optimizing Multi-Dimensional VLSI Electromagnetic Analysis</div>
+          <div class="pub-meta">S. Koranne. <span class="venue">FEMTEC</span>, 2013.</div>
+        </li>
+        <li class="pub">
+          <div class="pub-title">Analysis of Very Large Resistive Networks Using Low Distortion Embedding</div>
+          <div class="pub-meta">S. Koranne. <span class="venue">International Symposium on Quality Electronic Design (ISQED)</span>, 2013.</div>
+        </li>
+      </ol>
+    </div>
+    <div class="year-group">
+      <h4>2012</h4>
+      <ol class="pubs">
+        <li class="pub">
+          <div class="pub-title">VLSI Layout Analysis Using PGAS Programming</div>
+          <div class="pub-meta">S. Koranne. <span class="venue">Conference on Partitioned Global Address Space Programming Models (PGAS)</span>, 2012.</div>
+        </li>
+      </ol>
+    </div>
+    <div class="year-group">
+      <h4>2011</h4>
+      <ol class="pubs">
+        <li class="pub">
+          <div class="pub-title">Entropy-Reduced Hashing for Physical IP Management</div>
+          <div class="pub-meta">S. Koranne, B. Garg, J. Ferguson, M. Khanna. <span class="venue">International Symposium on Quality Electronic Design (ISQED)</span>, 2011.</div>
+        </li>
+      </ol>
+    </div>
+    <div class="year-group">
+      <h4>2010</h4>
+      <ol class="pubs">
+        <li class="pub">
+          <div class="pub-title">An Innovative Method to Automate the Waiver of IP-Level DRC Violations</div>
+          <div class="pub-meta">S. Koranne, J. Ferguson, D. Abercrombie. <span class="venue">International Symposium on Quality Electronic Design (ISQED)</span>, 2010.</div>
+        </li>
+        <li class="pub">
+          <div class="pub-title">On Enumeration of Simple Polytopes</div>
+          <div class="pub-meta">S. Koranne, A. Kulkarni. <span class="venue">SIAM Conference on Discrete Mathematics</span>, 2010.</div>
+        </li>
+      </ol>
+    </div>
+    <div class="year-group">
+      <h4>2009</h4>
+      <ol class="pubs">
+        <li class="pub">
+          <div class="pub-title">Combinatorial Polytope Enumeration</div>
+          <div class="pub-meta">S. Koranne, A. Kulkarni. <span class="venue">arXiv:0908.1619</span>, 2009.</div>
+          <div class="pub-links"><span class="badge">Preprint</span> <a href="https://arxiv.org/abs/0908.1619" rel="noopener">arXiv</a></div>
+        </li>
+        <li class="pub">
+          <div class="pub-title">Design and Implementation of a Parallel SIMD Algorithm for Finding Complex Roots of Functions on the CELL Processor</div>
+          <div class="pub-meta">S. Koranne. <span class="venue">SIAM Conference on Computational Science and Engineering, Miami, FL</span>, 2009.</div>
+        </li>
+      </ol>
+    </div>
+    <div class="year-group">
+      <h4>2008</h4>
+      <ol class="pubs">
+        <li class="pub">
+          <div class="pub-title">Design and Implementation of Real Time Quick Look SAR Image Generation System on the Cell Broadband Engine</div>
+          <div class="pub-meta">S. Koranne. <span class="venue">Indian Society of Remote Sensing, Ahmedabad</span>, 2008.</div>
+        </li>
+      </ol>
+    </div>
+    <div class="year-group">
+      <h4>2007</h4>
+      <ol class="pubs">
+        <li class="pub">
+          <div class="pub-title">Large-Scale Polytope Diameter Experiments Using the CBE Processor: Towards a Resolution to Hirsch&#x27;s Conjecture</div>
+          <div class="pub-meta">S. Koranne, A. Kulkarni. <span class="venue">SIAM Workshop on Combinatorial Scientific Computing (CSC07), Costa Mesa, CA</span>, 2007.</div>
+          <details><summary>Abstract</summary><p>With the release of the Cell Broadband Engine-based PlayStation 3 in November 2006, a low-cost vector processor became available to the research community for high-performance computing and combinatorial experiments. To demonstrate its effectiveness, we use the Cell processor to search for a counterexample to Hirsch&#x27;s conjecture in its d-step form, an important open question in the theory of optimization. We present results on the generation and analysis of random d-regular graphs with up to 112 vertices. Our implementation of the Floyd-Warshall algorithm has a peak performance of 56 GIPS on the Cell processor with almost linear speedup on the 6 vector processing elements, exceeding previous performance benchmarks by a factor of 18.</p></details>
+        </li>
+      </ol>
+    </div>
+    <div class="year-group">
+      <h4>2004</h4>
+      <ol class="pubs">
+        <li class="pub">
+          <div class="pub-title">A Note on System-on-Chip Test Scheduling Formulation</div>
+          <div class="pub-meta">S. Koranne. <span class="venue">Journal of Electronic Testing: Theory and Applications, Vol. 20, No. 3, pp. 309-315</span>, 2004.</div>
+          <div class="pub-links"><span class="badge">Journal</span></div>
+        </li>
+        <li class="pub">
+          <div class="pub-title">A High Performance SIMD Framework for Design Rule Checking on Sony&#x27;s PlayStation2 Emotion Engine Platform</div>
+          <div class="pub-meta">S. Koranne. <span class="venue">International Symposium on Quality Electronic Design (ISQED), San Jose</span>, 2004.</div>
+        </li>
+      </ol>
+    </div>
+    <div class="year-group">
+      <h4>2003</h4>
+      <ol class="pubs">
+        <li class="pub">
+          <div class="pub-title">Design of Reconfigurable Access Wrappers for Embedded Core Based SoC Test</div>
+          <div class="pub-meta">S. Koranne. <span class="venue">IEEE Transactions on VLSI Systems, Vol. 11, No. 5, pp. 955-960</span>, 2003.</div>
+          <div class="pub-links"><span class="badge">Journal</span></div>
+        </li>
+      </ol>
+    </div>
+    <div class="year-group">
+      <h4>2002</h4>
+      <ol class="pubs">
+        <li class="pub">
+          <div class="pub-title">Formulating SoC Test Scheduling as a Network Transportation Problem</div>
+          <div class="pub-meta">S. Koranne. <span class="venue">IEEE Transactions on Computer-Aided Design of Integrated Circuits and Systems, Vol. 21, No. 12, pp. 1517-1525</span>, 2002.</div>
+          <div class="pub-links"><span class="badge">Journal</span> <a href="https://github.com/skoranne/ECTSP" rel="noopener">Code</a></div>
+        </li>
+        <li class="pub">
+          <div class="pub-title">On the Use of k-tuples for SoC Test Schedule Representation</div>
+          <div class="pub-meta">S. Koranne, V. Iyengar. <span class="venue">Proc. International Test Conference (ITC), Baltimore</span>, 2002.</div>
+        </li>
+        <li class="pub">
+          <div class="pub-title">A Novel Reconfigurable Wrapper for Testing of Embedded Core-Based SOCs and its Associated Scheduling Algorithm</div>
+          <div class="pub-meta">S. Koranne. <span class="venue">Journal of Electronic Testing: Theory and Applications, Vol. 18, No. 4, pp. 415-434</span>, 2002.</div>
+          <div class="pub-links"><span class="badge">Journal</span></div>
+        </li>
+      </ol>
+    </div>
+    <div class="year-group">
+      <h4>2001</h4>
+      <ol class="pubs">
+        <li class="pub">
+          <div class="pub-title">A Framework for Automatic Analysis of Geometrically Proximate Nets in VLSI Layout</div>
+          <div class="pub-meta">S. Koranne, O. P. Gangwal. <span class="venue">Proc. European Conference on Circuit Theory and Design (ECCTD)</span>, 2001.</div>
+        </li>
+      </ol>
+    </div>
+    <div class="year-group">
+      <h4>2000</h4>
+      <ol class="pubs">
+        <li class="pub">
+          <div class="pub-title">On a Problem of Turán</div>
+          <div class="pub-meta">S. Koranne. <span class="venue">Proc. European Conference on Combinatorial Optimization</span>, 2000.</div>
+        </li>
+      </ol>
+    </div>
+    <div class="year-group">
+      <h4>1999</h4>
+      <ol class="pubs">
+        <li class="pub">
+          <div class="pub-title">A Distributed Algorithm for k-way Graph Partitioning</div>
+          <div class="pub-meta">S. Koranne. <span class="venue">Proc. EUROMICRO 99, pp. 446-448</span>, 1999.</div>
+        </li>
+        <li class="pub">
+          <div class="pub-title">On Maximal Graphs with a k-Clique</div>
+          <div class="pub-meta">S. Koranne, R. Sharma, P. Limaye. <span class="venue">Proc. IEEE International Conference on Electronics, Circuits and Systems (ICECS 99), pp. 1415-1418</span>, 1999.</div>
+        </li>
+        <li class="pub">
+          <div class="pub-title">Using Wire-length Estimation to Predict Coupling Length in VLSI Circuits</div>
+          <div class="pub-meta">S. Koranne. <span class="venue">Proc. 3rd IEEE Workshop on Signal Propagation on Interconnects</span>, 1999.</div>
+        </li>
+        <li class="pub">
+          <div class="pub-title">A Bit-bucket Data Structure to Optimize Local Search for Microword Length Minimization</div>
+          <div class="pub-meta">S. Koranne. <span class="venue">Proc. IEEE Canadian Conference on Electrical and Computer Engineering, pp. 507-512</span>, 1999.</div>
+        </li>
+        <li class="pub">
+          <div class="pub-title">A Distributed Algorithm for the Estimation of Average Switching Activity in Combinational Circuits</div>
+          <div class="pub-meta">S. Koranne. <span class="venue">Proc. HPCN Europe 99, Lecture Notes in Computer Science, Springer, pp. 1031-1034</span>, 1999.</div>
+        </li>
+      </ol>
+    </div>
+    <div class="year-group">
+      <h4>1998</h4>
+      <ol class="pubs">
+        <li class="pub">
+          <div class="pub-title">XPLAN: A Methodology to Estimate Crosstalk in VLSI Circuits</div>
+          <div class="pub-meta">S. Koranne. <span class="venue">M.Tech thesis (VLSI Design, Tools and Technology), Indian Institute of Technology Delhi</span>, 1998.</div>
+          <div class="pub-links"><span class="badge">Thesis</span></div>
+        </li>
+      </ol>
+    </div>
     <p class="small note">The list up to 2014 is partial. Patents: several US and international patents filed since 2008.</p>
   </div>
 </section>
@@ -206,12 +458,120 @@
     <p class="kicker">03 / Research software</p>
     <h2>Projects</h2>
     <p class="section-lede">Current research software, most of it in Julia. Open repositories are linked.</p>
-    <div class="cards" id="project-list"></div>
+    <div class="cards">
+      <article class="card lead has-image">
+        <div class="body">
+          <h3>JuliaXLS</h3>
+          <p class="tagline">High-level synthesis and physical design in Julia, from a function to a routed block.</p>
+          <p class="text">A Bluespec-style HLS framework: Julia functions and guarded atomic rules are type-inferred, scheduled by ILP and lowered through Google XLS IR to Verilog. The same code base carries a SystemVerilog front end, logic equivalence checking, ATPG and scan insertion, gate-level simulation on CPU and GPU, placement, clock-tree synthesis and detailed routing, with Lean 4 proofs of the scheduling and crossing properties.</p>
+          <ul class="tags"><li>Julia</li><li>HLS</li><li>Physical design</li><li>Lean 4</li><li>SKY130 / ASAP7</li></ul>
+          <div class="card-links"><a href="https://juliaxls.ai" rel="noopener">juliaxls.ai</a><a href="https://demo.juliaxls.ai" rel="noopener">Live demo (login)</a></div>
+        </div>
+        <a class="card-image" href="https://juliaxls.ai" rel="noopener"><img src="https://juliaxls.ai/assets/img/02-3dic-ai-soc-interposer-codesign.png" alt="JuliaXLS System Architect: 2D floorplan and 3D interposer stacking of an AI RISC-V SoC" loading="lazy"></a>
+      </article>
+      <article class="card">
+        <h3>ECTSP</h3>
+        <p class="tagline">Embedded core SoC test scheduling on the ITC&#x27;02 benchmarks.</p>
+        <p class="text">Test scheduling as a network transportation problem, source to core to test bus to sink, where a core&#x27;s test may not be split (single-source unsplittable flow). Benchmark reader, wrapper design, a mixed-integer baseline in JuMP, the Dinitz-Garg-Goemans unsplittable flow solver and greedy, best-fit and shortest-job-first heuristics on common types. A Julia return to the formulation of the 2002 IEEE TCAD paper.</p>
+        <ul class="tags"><li>Julia</li><li>DFT</li><li>MILP</li><li>Network flow</li></ul>
+        <div class="card-links"><a href="https://github.com/skoranne/ECTSP" rel="noopener">Code</a></div>
+      </article>
+      <article class="card">
+        <h3>sym_cell</h3>
+        <p class="tagline">Standard-cell layout synthesis guided by symmetric-function theory.</p>
+        <p class="text">From a transistor netlist or a Boolean function to a DRC- and LVS-checked cell on a vertical gate grating. The search space is cut by symmetric-function theory and graph isomorphism rather than a learned model. Three technologies (SKY130, ASAP7, GT2N) and a two-wafer variant with NMOS and PMOS on separate wafers bonded face to face.</p>
+        <ul class="tags"><li>Julia</li><li>Cell layout</li><li>Graph isomorphism</li></ul>
+      </article>
+      <article class="card">
+        <h3>Homotopic floorplanning</h3>
+        <p class="tagline">Recall-based floorplanning from slicing floorplans.</p>
+        <p class="text">A rectangle cut recursively is a zero-dead-space packing of its own blocks. This work studies how few such floorplans a network must see to recall all of them, using the homotopy classes of floorplans, a feature space that is a representation of the symmetric group, and the Vietoris-Rips complex of the samples.</p>
+        <ul class="tags"><li>Julia</li><li>Floorplanning</li><li>Topology</li><li>Machine learning</li></ul>
+      </article>
+      <article class="card">
+        <h3>GPU VLSI layout engine</h3>
+        <p class="tagline">Spatial indexing and layout operations on the GPU.</p>
+        <p class="text">Research on spatial indexing structures for layout data, with hardware deployment through bitonic sort and radix networks, Boolean and sizing operations checked against each other on hundreds of millions of boxes, any-angle geometry, and a term-rewriting system for layout relations with Lean proofs.</p>
+        <ul class="tags"><li>Julia</li><li>CUDA</li><li>Computational geometry</li><li>Lean 4</li></ul>
+        <div class="card-links"><a href="https://github.com/skoranne/VLSI_LAYOUT" rel="noopener">Code</a></div>
+      </article>
+      <article class="card">
+        <h3>Practical Programming on the Blackwell GPU</h3>
+        <p class="tagline">A book: the Cell Broadband Engine problems, chapter by chapter, on graphics processors.</p>
+        <p class="text">A draft of 721 pages that converts Practical Computing on the Cell Broadband Engine (Springer, 2009) to GPUs. The text is new; the structure, the problems and their order follow the original. Programs are measured on four machines, among them the GB10 Blackwell (DGX Spark), with ISO Fortran, Julia and CUDA.</p>
+        <ul class="tags"><li>Fortran</li><li>Julia</li><li>CUDA</li><li>GPU</li><li>Book</li></ul>
+        <div class="card-links"><a href="papers/2026-blackwell-gpu-book-draft.pdf">Book (PDF)</a><a href="https://github.com/skoranne/ProgrammingTheBlackwellGPU" rel="noopener">Code</a></div>
+      </article>
+      <article class="card">
+        <h3>Quantum amplitude estimation for option pricing</h3>
+        <p class="tagline">Cyclotomic factorization and error budgets for approximate-QFT amplitude estimation.</p>
+        <p class="text">Exact cyclotomic factorization, analytical phase-truncation bounds and a complete error budget for amplitude estimation with the Coppersmith approximate quantum Fourier transform, applied to arithmetic Asian options on single and correlated assets; with a ring-based simulation engine.</p>
+        <ul class="tags"><li>Julia</li><li>Quantum algorithms</li><li>Finance</li></ul>
+        <div class="card-links"><a href="https://github.com/skoranne/QUANTUM" rel="noopener">Code (QUANTUM)</a></div>
+      </article>
+      <article class="card">
+        <h3>NESL and VCODE re-implementation</h3>
+        <p class="tagline">Nested data parallelism on current hardware.</p>
+        <p class="text">Re-implementations of the NESL back end, the VCODE interpreter and the CVL vector library in C++/CUDA, Fortran, Julia and XLA/JAX behind one front end, with a differential test corpus and a Julia NESL front end.</p>
+        <ul class="tags"><li>C++</li><li>CUDA</li><li>Fortran</li><li>Julia</li><li>Data parallelism</li></ul>
+        <div class="card-links"><a href="papers/2026-nesl-vcode-reimpl.pdf">Compiler paper (PDF)</a><a href="papers/2026-nesl-qwen50.pdf">50 lines of NESL (PDF)</a></div>
+      </article>
+      <article class="card">
+        <h3>OmniOpt</h3>
+        <p class="tagline">A GPU optimization system and book.</p>
+        <p class="text">Linear, nonlinear and mixed-integer programming, design of experiments and response surfaces, and adjoint methods on the GPU.</p>
+        <ul class="tags"><li>Julia</li><li>Optimization</li><li>GPU</li></ul>
+      </article>
+      <article class="card">
+        <h3>xplan-sae</h3>
+        <p class="tagline">Probabilistic switching activity estimation, a C++20 rewrite of the 1998 thesis tool.</p>
+        <p class="text">Signal probability and switching activity for every net of a gate-level netlist under the zero-delay assumption, rolled up per block. The original Parker-McCluskey expansion is kept beside newer bounded methods and checked against gate-level simulation.</p>
+        <ul class="tags"><li>C++20</li><li>Power estimation</li></ul>
+      </article>
+      <article class="card">
+        <h3>FilterDesign</h3>
+        <p class="tagline">Digital filters from SPIRAL to gates.</p>
+        <p class="text">SPIRAL generates the filter kernels; a small C-to-Verilog expression translator and Yosys give the mapped hardware.</p>
+        <ul class="tags"><li>SPIRAL</li><li>Verilog</li><li>Yosys</li></ul>
+        <div class="card-links"><a href="https://github.com/skoranne/FilterDesign" rel="noopener">Code</a></div>
+      </article>
+    </div>
     <details class="earlier">
       <summary>Earlier software</summary>
-      <div class="cards" id="archive-list"></div>
+      <div class="cards">
+      <article class="card">
+        <h3>Polytope enumeration</h3>
+        <p class="tagline">Combinatorial enumeration of simple polytopes, with Anand Kulkarni.</p>
+        <p class="text">Starting from a d-simplex, vertex sets are cut by a hyperplane on the combinatorial face lattice, generating all simple polytopes of a given dimension and facet count with their complete face lattices. Used in diameter experiments towards the Hirsch conjecture on the Cell processor.</p>
+        <ul class="tags"><li>C++</li><li>Python</li><li>Combinatorics</li></ul>
+        <div class="card-links"><a href="https://arxiv.org/abs/0908.1619" rel="noopener">arXiv:0908.1619</a></div>
+      </article>
+      <article class="card">
+        <h3>Mask data preparation toolkit</h3>
+        <p class="tagline">Boolean operations, density and edge decomposition on hierarchical geometry.</p>
+        <p class="text">Reads GDSII, OASIS, OASIS.VSB, CIF and Magic; uses discrete-geometry formulations of the computational geometry primitives to speed up complex Boolean operations.</p>
+        <ul class="tags"><li>C++</li><li>OASIS / GDSII</li></ul>
+      </article>
+      <article class="card">
+        <h3>RICT</h3>
+        <p class="tagline">Randomized incremental construction of trapezoids.</p>
+        <p class="text">An implementation of Mulmuley&#x27;s randomized algorithm for trapezoidal decomposition: 35,000 lines of C++ with an OpenGL viewer, a Scheme interface to the internals and multi-threaded low-level functions.</p>
+        <ul class="tags"><li>C++</li><li>Scheme</li><li>OpenGL</li></ul>
+      </article>
+      <article class="card">
+        <h3>VLSI layout on game consoles</h3>
+        <p class="tagline">Design rule checking and rendering on the PlayStation 2 and the Cell Broadband Engine.</p>
+        <p class="text">A restricted DRC on the PS2 vector units, a 3D layout renderer at 10 to 14 million triangles per second, and later OASIS / GDSII geometry processing and combinatorial experiments on the Cell processor.</p>
+        <ul class="tags"><li>SIMD</li><li>PS2</li><li>Cell BE</li></ul>
+      </article>
+      <article class="card">
+        <h3>SOC DfT toolkit</h3>
+        <p class="tagline">Embedded core test scheduling in Common Lisp.</p>
+        <p class="text">The companion system to the papers on embedded core test scheduling: 25,000 lines of Common Lisp with an interactive work pane of core test times. ECTSP above is its successor.</p>
+        <ul class="tags"><li>Common Lisp</li><li>DFT</li></ul>
+      </article>
+      </div>
     </details>
-    <noscript><p>The project list is rendered from <a href="data/projects.js">data/projects.js</a>.</p></noscript>
   </div>
 </section>
 
@@ -235,8 +595,16 @@
   <div class="wrap">© <span id="year">2026</span> Sandeep Koranne</div>
 </footer>
 
-<script src="data/publications.js"></script>
-<script src="data/projects.js"></script>
-<script src="js/site.js"></script>
+<script>
+  (function () {
+    var root = document.documentElement;
+    document.getElementById("theme").addEventListener("click", function () {
+      var next = (root.getAttribute("data-theme") || "dark") === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      try { localStorage.setItem("theme", next); } catch (e) {}
+    });
+    document.getElementById("year").textContent = new Date().getFullYear();
+  })();
+</script>
 </body>
 </html>
