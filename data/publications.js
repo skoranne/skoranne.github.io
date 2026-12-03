@@ -13,6 +13,7 @@
  *     pdf:      "papers/2026-short-name.pdf",   // optional: file in papers/ or a full URL
  *     link:     "https://doi.org/...",          // optional: DOI, arXiv, publisher page
  *     code:     "https://github.com/skoranne/...", // optional
+ *     page:     "nesl50.html",                  // optional: a page of its own on this site ("Story" link)
  *     abstract: "One paragraph.",      // optional: shown when the entry is opened
  *     image:    "assets/img/2026-short-name.png",  // optional figure shown under the entry (with imageAlt)
  *     featured: true,                  // optional: also listed under "New papers"
@@ -42,6 +43,7 @@ window.PUBLICATIONS = [
     venue: "Technical note",
     year: 2026, type: "preprint", topics: ["ml", "hpc"],
     pdf: "papers/2026-nesl-qwen50.pdf",
+    page: "nesl50.html",
     featured: true,
     intro: [
       "Most modern LLM inference stacks rely on massive, hand-tuned layers of Go, C++, custom CUDA kernels, and per-quantization specializations. Inspired by Alberty, Carstensen, and Funken\u2019s classic 1999 50-line finite element solver, we asked a different question: What happens when you express pure transformer mathematics in a 1990s nested data-parallel vector language and let classical vector compiler machinery do the heavy lifting?",

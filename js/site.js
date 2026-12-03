@@ -61,6 +61,7 @@
     var label = TYPE_LABEL[p.type];
     if (label) links.appendChild(el("span", { "class": "badge", text: label }));
     if (p.pdf) links.appendChild(link("PDF", p.pdf));
+    if (p.page) links.appendChild(link("Story", p.page));
     if (p.link) links.appendChild(link(/arxiv/i.test(p.link) ? "arXiv" : /doi\.org/i.test(p.link) ? "DOI" : "Link", p.link));
     if (p.code) links.appendChild(link("Code", p.code));
     if (p.slides) links.appendChild(link("Slides", p.slides));

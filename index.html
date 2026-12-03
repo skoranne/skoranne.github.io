@@ -15,6 +15,7 @@
   })();
 </script>
 <link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/story.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -48,7 +49,8 @@
         Author of two Springer books, a third in draft, and more than 50 peer-reviewed papers. Current research is on high-level
         synthesis and physical design in Julia, formal proofs of design tools in Lean, and GPU computing.</p>
       <p class="actions">
-        <a class="btn primary" href="#publications">New papers</a>
+        <a class="btn primary" href="nesl50.html">New: 50 lines of NESL</a>
+        <a class="btn" href="#publications">Publications</a>
         <a class="btn" href="#projects">Projects</a>
         <a class="btn" href="https://www.linkedin.com/in/korannes/" rel="me noopener">Connect on LinkedIn</a>
         <a class="btn" href="https://github.com/skoranne" rel="me">GitHub</a>
@@ -62,6 +64,34 @@
       <div class="metric"><b>3</b><span>books, two with Springer</span></div>
       <div class="metric"><b>25+</b><span>years in EDA research</span></div>
       <div class="metric"><b id="n-projects">11</b><span>active research projects</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="featured" class="alt">
+  <div class="wrap">
+    <div class="feature">
+      <div>
+        <p class="kicker">New · December 2026</p>
+        <h2><span class="gradient-text">50 lines of NESL</span></h2>
+        <p>If all you have is an LLM hammer, all problems are nails. So we built a better hammer: a complete
+          inference engine for Qwen2.5-7B in fifty lines of a nested data-parallel language, with no GPU code
+          in the program, decoding on an NVIDIA GB10 as fast as Ollama.</p>
+        <ul class="nums">
+          <li><b>45.0</b>tokens/s, 4-bit</li>
+          <li><b>50</b>lines</li>
+          <li><b>0</b>lines of CUDA</li>
+        </ul>
+        <p class="actions">
+          <a class="btn primary" href="nesl50.html">Read the story</a>
+          <a class="btn" href="papers/2026-nesl-qwen50.pdf">Paper (PDF)</a>
+        </p>
+      </div>
+      <div class="triptych">
+        <a href="nesl50.html#story"><img src="assets/img/nesl50-1-hammer.jpg" width="1000" height="1293" alt="If all you have is an LLM hammer, all problems are nails"></a>
+        <a href="nesl50.html#story"><img src="assets/img/nesl50-2-better-hammer.jpg" width="1000" height="1346" alt="Therefore lets build a better hammer"></a>
+        <a href="nesl50.html#story"><img src="assets/img/nesl50-3-fifty-lines.jpg" width="1000" height="1310" alt="50 lines of NESL: Qwen on NVIDIA GB10, 45.0 tokens per second"></a>
+      </div>
     </div>
   </div>
 </section>

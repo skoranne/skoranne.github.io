@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>50 lines of NESL: an LLM inference engine at the memory floor</title>
+<meta name="description" content="Fifty lines of NESL run greedy decoding of Qwen2.5-7B on an NVIDIA GB10 at 45.0 tokens/s with 4-bit weights, the speed of Ollama on the same machine, with no GPU code in the program.">
+<meta property="og:title" content="50 lines of NESL: an LLM inference engine at the memory floor">
+<meta property="og:description" content="Qwen2.5-7B on an NVIDIA GB10 at 45.0 tokens/s from a 50-line nested data-parallel program. No CUDA in the program; the vector compiler and runtime do the rest.">
+<meta property="og:image" content="assets/img/nesl50-3-fifty-lines.jpg">
+<meta name="color-scheme" content="dark light">
+<script>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem("theme"); } catch (e) {}
+    if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+  })();
+</script>
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/story.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="index.html"><span class="brand-badge" aria-hidden="true">SK</span>Sandeep Koranne</a>
+    <nav aria-label="Sections">
+      <a href="#story">Story</a>
+      <a href="#results">Results</a>
+      <a href="#how">How it works</a>
+      <a href="index.html#publications">All papers</a>
+    </nav>
+    <button id="theme" class="theme" type="button" aria-label="Switch between light and dark theme" title="Light / dark">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18V3z" fill="currentColor"/><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="hero story-hero">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="hero-badge"><span class="pulse-dot"></span>New paper · December 2026</p>
+      <h1><span class="gradient-text">50 lines of NESL</span></h1>
+      <p class="lede">A complete language-model inference engine in fifty lines of a nested data-parallel
+        language: the forward pass, the key–value cache and the decode loop of Qwen2.5-7B, running on an
+        NVIDIA GB10 at the speed of Ollama. The program contains no GPU code.</p>
+      <p class="actions">
+        <a class="btn primary" href="papers/2026-nesl-qwen50.pdf">Read the paper (PDF)</a>
+        <a class="btn" href="papers/2026-nesl-vcode-reimpl.pdf">The compiler and runtime (PDF)</a>
+        <a class="btn" href="https://www.linkedin.com/in/korannes/" rel="me noopener">Connect on LinkedIn</a>
+      </p>
+    </div>
+    <img class="poster" src="assets/img/nesl50-3-fifty-lines.jpg" width="1000" height="1310"
+         alt="Poster: 50 lines of NESL. Qwen on NVIDIA GB10, 45.0 tokens per second. Vector compiler, tiling, FMA, TMA.">
+  </div>
+  <div class="wrap">
+    <div class="metrics">
+      <div class="metric"><b>50</b><span>lines of NESL, the whole engine</span></div>
+      <div class="metric"><b>45.0</b><span>tokens/s, 4-bit weights, Qwen2.5-7B</span></div>
+      <div class="metric"><b>0</b><span>lines of CUDA in the program</span></div>
+      <div class="metric"><b>96.4%</b><span>of the time the GPU is busy</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="story" class="alt">
+  <div class="wrap">
+    <p class="kicker">The story</p>
+    <h2>Hammer, better hammer, 50 lines</h2>
+    <ol class="story">
+      <li>
+        <img src="assets/img/nesl50-1-hammer.jpg" width="1000" height="1293" loading="lazy"
+             alt="Poster: If all you have is an LLM hammer, all problems (NP-complete, engineering, CAD, EM, etc) are nails.">
+        <div>
+          <span class="step">01</span>
+          <h3>If all you have is an LLM hammer</h3>
+          <p>…all problems are nails: NP-complete problems, engineering, CAD, electromagnetics. The language model
+            has become the tool every problem is handed to, so the engine underneath it matters.</p>
+        </div>
+      </li>
+      <li>
+        <img src="assets/img/nesl50-2-better-hammer.jpg" width="1000" height="1346" loading="lazy"
+             alt="Poster: therefore lets build a better hammer.">
+        <div>
+          <span class="step">02</span>
+          <h3>Therefore, let's build a better hammer</h3>
+          <p>Today's inference stacks are layers of hand-written code: a server in Go, a tensor library in C++,
+            a CUDA kernel for every operation and every weight format. Alberty, Carstensen and Funken showed in
+            1999 that a finite element solver fits in 50 lines of Matlab once the data, the mathematics and the
+            machinery are separated. The same separation works for a transformer.</p>
+        </div>
+      </li>
+      <li>
+        <img src="assets/img/nesl50-3-fifty-lines.jpg" width="1000" height="1310" loading="lazy"
+             alt="Poster: 50 lines of NESL. Qwen on NVIDIA GB10, 45.0 tokens per second.">
+        <div>
+          <span class="step">03</span>
+          <h3>50 lines of NESL</h3>
+          <p>A transformer is nested data parallelism: a sum over a row inside a map over rows, a softmax inside a
+            map over heads, a layer inside a loop over layers. NESL states that nesting directly; its compiler
+            flattens it, and the VCODE runtime fuses, compiles and places the result on the GPU.
+            The mathematics is written once, in a notation close to the equations.</p>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section id="results">
+  <div class="wrap">
+    <p class="kicker">Numerical experiments</p>
+    <h2>At the memory-bandwidth limit</h2>
+    <p class="section-lede">Qwen2.5-7B-Instruct, greedy decoding, on an idle NVIDIA GB10 (DGX Spark, 128 GB LPDDR5x),
+      one session, the same 40-token prompt. Every decoding step reads all the weights once, so the speed limit
+      is memory bandwidth divided by the bytes of weights per token.</p>
+
+    <div class="bars" role="img" aria-label="Decoding speed in tokens per second: NESL 4-bit 45.0, Ollama Q4_K_M 45.0, NESL BF16 15.0, Modular MAX BF16 16.1, Ollama F16 16.3">
+      <p class="bars-title">Decoding speed, tokens/s · 4-bit weights</p>
+      <div class="bar ours"><span>NESL, 50 lines · Q4_0</span><i style="--v:45.0"></i><b>45.0</b></div>
+      <div class="bar"><span>Ollama · Q4_K_M</span><i style="--v:45.0"></i><b>45.0</b></div>
+      <p class="bars-title">16-bit weights</p>
+      <div class="bar ours"><span>NESL, 50 lines · BF16</span><i style="--v:15.0"></i><b>15.0</b></div>
+      <div class="bar"><span>Modular MAX · BF16</span><i style="--v:16.1"></i><b>16.1</b></div>
+      <div class="bar"><span>Ollama · F16</span><i style="--v:16.3"></i><b>16.3</b></div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Engine</th><th>Weights</th><th class="num">GB / token</th><th class="num">Prefill tok/s</th><th class="num">Decode, 64 tok</th><th class="num">Decode, 256 tok</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Ollama</td><td>Q4_K_M</td><td class="num">4.7</td><td class="num">1728</td><td class="num">–</td><td class="num">45.0</td></tr>
+          <tr class="ours"><td>NESL, 50 lines</td><td>Q4_0</td><td class="num">4.0</td><td class="num">45</td><td class="num">45.0</td><td class="num">43.4</td></tr>
+          <tr><td>Ollama</td><td>F16</td><td class="num">14.2</td><td class="num">641</td><td class="num">–</td><td class="num">16.3</td></tr>
+          <tr><td>Modular MAX</td><td>BF16</td><td class="num">14.2</td><td class="num">67</td><td class="num">–</td><td class="num">16.1</td></tr>
+          <tr class="ours"><td>NESL, 50 lines</td><td>BF16</td><td class="num">14.2</td><td class="num">15</td><td class="num">15.0</td><td class="num">14.8</td></tr>
+          <tr class="ours"><td>NESL, 50 lines (3B)</td><td>Q4_0</td><td class="num">1.7</td><td class="num">61</td><td class="num">61.1</td><td class="num">59.2</td></tr>
+          <tr class="ours"><td>NESL, 50 lines (3B)</td><td>BF16</td><td class="num">6.2</td><td class="num">32</td><td class="num">31.8</td><td class="num">31.5</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small">Table 2 of the paper. NESL figures are medians of three runs; Ollama's are the best of three, from its
+      own counters. With 4-bit weights the 50 lines decode as fast as Ollama over 64 tokens and reach 96% of it over
+      256 tokens, reading 15% fewer bytes per token. With 16-bit weights NESL reaches 91% of Ollama and MAX.</p>
+
+    <div class="themes">
+      <article>
+        <span class="n">with PolarQuant key cache</span>
+        <h3>45.8 tokens/s at 64 tokens</h3>
+        <p>Keys stored as a radius and an 8-bit angle shrink the key cache four times: 45.8 and 45.5 tokens/s at
+          64 and 256 tokens against Ollama's 45.2 and 45.1, and 44.5 at 1024 tokens against Ollama's 45.0.</p>
+      </article>
+      <article>
+        <span class="n">same text</span>
+        <h3>Token for token</h3>
+        <p>The BF16 run produces the same first sentence as Ollama F16; the 4-bit run the same first sentence as
+          Ollama Q4_K_M, which differs in one word.</p>
+      </article>
+      <article>
+        <span class="n">compute-bound block, FP64</span>
+        <h3>Ahead of hand-written Mojo</h3>
+        <p>On a Llama-style decoder block the NESL program runs in 10.74 ms against 11.27 ms for hand-written Mojo
+          and 9.97 ms for plain CUDA with cuBLAS (idle GB10, best of 40 rounds; the floor is about 9.6 ms).
+          From the <a href="papers/2026-nesl-vcode-reimpl.pdf">compiler report</a>, Table 20.</p>
+      </article>
+      <article>
+        <span class="n">blackwell</span>
+        <h3>cuTile, TMA, FMA</h3>
+        <p>The runtime dispatches fused programs to tile-centric kernels (cuTile / TMA on Blackwell sm_121),
+          uses 2-D tiled GEMM, and chooses FP32 or FP64 fused multiply-add pipes per kernel.</p>
+      </article>
+      <article>
+        <span class="n">what is still open</span>
+        <h3>Prefill and long generations</h3>
+        <p>The program runs the prompt one token at a time, so prefill is 45 tokens/s against Ollama's 1728.
+          At 256 tokens, attention over the full FP64 cache costs 6% of a step. Both are in the program,
+          not the runtime.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="how" class="alt">
+  <div class="wrap">
+    <p class="kicker">How it works</p>
+    <h2>Write the mathematics; derive the rest</h2>
+    <p class="section-lede">Ollama implements every layer of an inference engine by hand. In the NESL engine the
+      model-specific layers are the 50-line program, and the kernel layer is derived from it by the compiler
+      and the runtime.</p>
+
+    <div class="layers">
+      <div class="stack">
+        <h3>Ollama</h3>
+        <ul>
+          <li>HTTP API, model manager (Go)</li>
+          <li>GGUF file: weights, hyper-parameters, tokenizer</li>
+          <li>Tokenizer, chat template</li>
+          <li class="model">Model code: graph of one forward pass</li>
+          <li class="model">Decode loop, KV cache, sampler</li>
+          <li class="kernel">ggml: hand-written CUDA kernels, per quantisation format, per operation</li>
+        </ul>
+      </div>
+      <div class="stack">
+        <h3>NESL</h3>
+        <ul>
+          <li>(none: a batch program)</li>
+          <li><code>prep.py</code>: manifest into the safetensors</li>
+          <li><code>prep.py</code>: tokenizer, chat template</li>
+          <li class="model ours"><code>qwen50.nesl</code>, 50 lines: forward pass, KV cache, decode loop, greedy sampler</li>
+          <li class="kernel derived">NESL compiler: flattening → VCODE<br><code>vx-cpp</code>: fusion, JIT, GEMV, BF16 / 4-bit<br><em>derived, not written</em></li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 class="sub">The matrix–vector product and RMSNorm, lines 2 to 4</h3>
+<pre class="code"><code><span class="ln">2</span> function mv(w, x, n) = {sum({a * b : a in r; b in x}) : r in partition(w, dist(#x, n))} $
+<span class="ln">3</span> function rms(x, g, eps) =
+<span class="ln">4</span>   let s = 1.0 / sqrt(sum({a * a : a in x}) / float(#x) + eps) in {a * s * gi : a in x; gi in g} $</code></pre>
+    <p class="small">Line 2 is the whole matrix–vector product, the operation where nearly all the time goes.
+      The runtime recognises the segmented sum of a matrix times a broadcast vector and runs it as a GEMV kernel.</p>
+
+    <div class="themes">
+      <article>
+        <span class="n">compiler</span>
+        <h3>2,049 lines of VCODE</h3>
+        <p>The NESL compiler flattens the program into flat vector operations: elementwise arithmetic, segmented
+          sums, gathers and scatters.</p>
+      </article>
+      <article>
+        <span class="n">runtime</span>
+        <h3>About 970 kernels per token</h3>
+        <p>Consecutive elementwise operations, gathers and index arithmetic are fused into CUDA kernels compiled at
+          run time. 196 GEMVs take 19.3 ms of a 23.3 ms step with 4-bit weights.</p>
+      </article>
+      <article>
+        <span class="n">weights</span>
+        <h3>One program, any format</h3>
+        <p>The NESL text is the same for BF16 and 4-bit weights; only the manifest changes. For 4-bit the GEMV
+          quantises activations to int8 and uses <code>dp4a</code>.</p>
+      </article>
+      <article>
+        <span class="n">kv cache</span>
+        <h3>In place, proved</h3>
+        <p>The runtime proves the cache write injective, so it updates in place with no copy and no collision
+          handling: 34.8 to 40.9 tokens/s at 256 tokens.</p>
+      </article>
+      <article>
+        <span class="n">data affinity</span>
+        <h3>Tokens stay on the device</h3>
+        <p>Values derived from device data stay there: one device-to-host transfer per run instead of a read-back
+          per step.</p>
+      </article>
+      <article>
+        <span class="n">profiling</span>
+        <h3>10.2 to 15.0 tokens/s</h3>
+        <p>Five Nsight Systems sessions closed the BF16 gap to the floor. Every fix was in the runtime and serves
+          every VCODE program; the 50 lines did not change.</p>
+      </article>
+    </div>
+
+    <blockquote class="pull">
+      <p>The interpreted program is not the bottleneck: a 50-line program, interpreted, feeds the GPU as fast as
+        it can run.</p>
+    </blockquote>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="kicker">Read more</p>
+    <h2>Papers and book</h2>
+    <div class="cards">
+      <article class="card">
+        <h3>Remarks around 50 lines of NESL</h3>
+        <p class="tagline">A short language-model inference engine, and where it meets Ollama.</p>
+        <p class="text">The program explained line by line, the mapping of every part onto Ollama, the measurements and the full listing. 10 pages.</p>
+        <div class="card-links"><a href="papers/2026-nesl-qwen50.pdf">Paper (PDF)</a></div>
+      </article>
+      <article class="card">
+        <h3>Reimplementing VCODE and CVL for NESL</h3>
+        <p class="tagline">Fortran, Julia and CUDA runtimes, with <code>@nesl</code> in Julia.</p>
+        <p class="text">The compiler back end and the runtimes that turn the 50 lines into kernels. 85 pages.</p>
+        <div class="card-links"><a href="papers/2026-nesl-vcode-reimpl.pdf">Report (PDF)</a></div>
+      </article>
+      <article class="card">
+        <h3>Practical Programming on the Blackwell GPU</h3>
+        <p class="tagline">Book draft, 721 pages.</p>
+        <p class="text">The GB10 measured chapter by chapter; the full profiling account of this engine is a chapter in preparation.</p>
+        <div class="card-links"><a href="papers/2026-blackwell-gpu-book-draft.pdf">Book (PDF)</a><a href="https://github.com/skoranne/ProgrammingTheBlackwellGPU" rel="noopener">Code</a></div>
+      </article>
+      <article class="card">
+        <h3>Questions, collaboration</h3>
+        <p class="tagline">Sandeep Koranne</p>
+        <p class="text">Comments on the paper and the runtime are welcome.</p>
+        <div class="card-links"><a href="https://www.linkedin.com/in/korannes/" rel="me noopener">LinkedIn</a><a href="mailto:sandeep.koranne@gmail.com">Email</a><a href="index.html">Home</a></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">© <span id="year">2026</span> Sandeep Koranne · <a href="index.html">skoranne.github.io</a></div>
+</footer>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    document.getElementById("theme").addEventListener("click", function () {
+      var next = (root.getAttribute("data-theme") || "dark") === "dark" ? "light" : "dark";
+      root.setAttribute("data-theme", next);
+      try { localStorage.setItem("theme", next); } catch (e) {}
+    });
+    document.getElementById("year").textContent = new Date().getFullYear();
+  })();
+</script>
+</body>
+</html>

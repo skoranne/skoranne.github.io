@@ -1,0 +1,86 @@
+/* Story pages (nesl50.html) and the featured strip on the home page. Uses the tokens of site.css. */
+
+.poster { width: 300px; height: auto; border-radius: 14px; border: 1px solid var(--border-bright); box-shadow: var(--shadow), 0 0 60px rgba(56, 189, 248, 0.18); display: block; }
+.story-hero h1 { font-size: clamp(2.6rem, 8vw, 4.6rem); }
+
+/* Three-step story */
+.story { list-style: none; margin: 30px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.story li { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; transition: border-color 0.15s, transform 0.15s; }
+.story li:hover { border-color: var(--border-bright); transform: translateY(-3px); }
+.story img { width: 100%; height: auto; display: block; }
+.story li > div { padding: 18px 20px 20px; }
+.story .step { font-family: var(--mono); font-size: 0.78rem; color: var(--emerald); }
+.story li:nth-child(2) .step { color: var(--cyan); }
+.story li:nth-child(3) .step { color: var(--amber); }
+.story h3 { margin: 4px 0 8px; font-size: 1.15rem; }
+.story p { margin: 0; font-size: 0.94rem; color: var(--text-muted); }
+
+/* Featured strip on the home page */
+.feature { background: var(--grad-card); border: 1px solid var(--border-bright); border-radius: 16px; padding: 28px; box-shadow: var(--shadow); display: grid; grid-template-columns: 1fr 1.15fr; gap: 32px; align-items: center; }
+.feature h2 { font-size: clamp(1.6rem, 3.6vw, 2.2rem); }
+.feature p { color: var(--text-muted); }
+.feature .triptych { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.feature .triptych a { display: block; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); line-height: 0; transition: transform 0.15s, border-color 0.15s; }
+.feature .triptych a:hover { transform: translateY(-3px); border-color: var(--border-bright); }
+.feature .triptych img { width: 100%; height: auto; display: block; }
+.feature .nums { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 14px 0 0; padding: 0; list-style: none; font-family: var(--mono); font-size: 0.82rem; color: var(--text-muted); }
+.feature .nums b { color: var(--cyan); font-size: 1.15rem; margin-right: 6px; }
+.feature .nums li:nth-child(2) b { color: var(--emerald); }
+.feature .nums li:nth-child(3) b { color: var(--amber); }
+
+/* Bars */
+.bars { margin: 30px 0 26px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 22px 20px; }
+.bars-title { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin: 16px 0 8px; }
+.bar { display: grid; grid-template-columns: 13.5em 1fr 3.2em; gap: 12px; align-items: center; padding: 4px 0; font-size: 0.92rem; }
+.bar span { color: var(--text-muted); }
+.bar i { display: block; height: 16px; border-radius: 4px; width: calc(var(--v) / 50 * 100%); background: var(--text-muted); opacity: 0.45; }
+.bar b { font-family: var(--mono); text-align: right; }
+.bar.ours span { color: var(--text); font-weight: 600; }
+.bar.ours i { background: var(--grad-btn); opacity: 1; }
+.bar.ours b { color: var(--cyan); }
+
+/* Table */
+.table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 12px; }
+table { border-collapse: collapse; width: 100%; min-width: 620px; font-size: 0.92rem; background: var(--surface); }
+th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+th { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); font-weight: 600; }
+tbody tr:last-child td { border-bottom: 0; }
+td.num, th.num { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+tr.ours td { color: var(--text); background: var(--badge-bg); }
+tr.ours td:first-child { font-weight: 650; box-shadow: inset 3px 0 0 var(--cyan); }
+
+/* Layers */
+.layers { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 28px; }
+.stack { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+.stack h3 { font-family: var(--mono); font-size: 0.85rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px; }
+.stack ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; height: calc(100% - 2rem); }
+.stack li { border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; font-size: 0.92rem; color: var(--text-muted); }
+.stack li.model { border-color: rgba(245, 158, 11, 0.55); background: rgba(245, 158, 11, 0.08); color: var(--text); }
+.stack li.kernel { border-color: var(--border-bright); background: var(--badge-bg); color: var(--text); }
+.stack li.ours { flex: 1; display: flex; align-items: center; font-weight: 600; }
+.stack li.derived { border-style: dashed; }
+.stack li em { font-family: var(--mono); font-size: 0.78rem; color: var(--emerald); font-style: normal; }
+code { font-family: var(--mono); font-size: 0.88em; color: var(--cyan); }
+
+/* Code */
+pre.code { background: #060a12; color: #e2e8f0; border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; overflow-x: auto; font-size: 0.84rem; line-height: 1.7; margin: 0 0 12px; }
+:root[data-theme="light"] pre.code { background: #0f172a; }
+pre.code code { color: inherit; font-size: inherit; }
+pre.code .ln { color: #64748b; display: inline-block; width: 1.6em; user-select: none; }
+
+.pull { margin: 40px 0 0; padding: 26px 30px; border-left: 4px solid var(--emerald); background: var(--surface); border-radius: 0 var(--radius) var(--radius) 0; }
+.pull p { margin: 0; font-size: clamp(1.1rem, 2.4vw, 1.35rem); line-height: 1.45; font-weight: 600; }
+
+@media (max-width: 900px) {
+  .feature { grid-template-columns: 1fr; padding: 22px; }
+  .story { grid-template-columns: 1fr; max-width: 520px; }
+  .layers { grid-template-columns: 1fr; }
+  .stack ul { height: auto; }
+}
+@media (max-width: 640px) {
+  .poster { width: 200px; order: -1; }
+  .bar { grid-template-columns: 1fr 3.2em; gap: 2px 10px; }
+  .bar span { grid-column: 1 / -1; }
+  .bars { padding: 6px 16px 16px; }
+  .feature { padding: 18px; }
+}
