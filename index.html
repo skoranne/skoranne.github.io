@@ -1,144 +1,192 @@
-<!–– https://www.w3schools.com/css/tryit.asp?filename=trycss_website_layout_grid2 ––>
 <!DOCTYPE html>
 <html lang="en">
 <head>
-
-<title> Sandeep Koranne </title>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<style>
-* {
-  box-sizing: border-box;
-}
-
-body {
-  height: 100%;
-  margin: 0;
-  list-style-position: outside;
-}
-  
-/* Style the header */
-.header {
-  padding: 5px; /* some padding */
-  background-color: rgb(255, 255, 255);
-  <p style="font-size:50px">
-  /* Center and scale the image nicely */
-  background-position: center;
-  background-repeat: no-repeat;
-  background-size: cover;
-}
-
-/* Style the top navigation bar */
-.topnav {
-  overflow: hidden;
-  background-color: rgb(255, 255, 255);
-}
-
-/* Style the topnav links */
-.topnav a {
-  float: left;
-  display: block;
-  color: #34495E;
-  text-align: center;
-  padding: 10px 10px;
-  text-decoration: none;
-}
-
-/* Change color on hover */
-.topnav a:hover {
-  background-color: rgb(0, 0, 0);
-  color: black;
-}
-
-/* Create two unequal columns that floats next to each other */
-.column {
-  float: left;
-  padding: 10px;
-  height: 500px; /* Should be removed. Only for demonstration */
-}
-
-.left {
-  padding: 70px;
-  width: 30%;
-  display: block;
-  margin-left: auto;
-  margin-right: auto;
-}
-
-.right {
-  width: 70%;
-}
-
-/* Clear floats after the columns */
-.row:after {
-  content: "";
-  display: table;
-  clear: both;
-}
-  
-footer {
-  text-align: center;
-  padding: 3px;
-}
-  
-.cover {
-  object-fit: cover;
-  display: block;
-  margin-left: auto;
-  margin-right: auto;
-  width: 200px;
-  height: 300px;
-}
-</style>
+<title>Sandeep Koranne: research in EDA, algorithms and high-performance computing</title>
+<meta name="description" content="Research of Sandeep Koranne: electronic design automation, computational geometry, SoC test, parallel computing and combinatorics. Publications, books and current projects.">
+<meta name="color-scheme" content="light dark">
+<script>
+  /* Theme before first paint: saved choice, else the system setting. */
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem("theme"); } catch (e) {}
+    if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+  })();
+</script>
+<link rel="stylesheet" href="css/site.css">
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 
-<div class="header">
-  <h1> <center>  Sandeep Koranne </center> </h1>
-</div> 
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="#home">Sandeep Koranne</a>
+    <nav aria-label="Sections">
+      <a href="#research">Research</a>
+      <a href="#publications">Publications</a>
+      <a href="#projects">Projects</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <button id="theme" class="theme" type="button" aria-label="Switch between light and dark theme" title="Light / dark">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18V3z" fill="currentColor"/><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+    </button>
+  </div>
+</header>
 
-<font color="black">
-<body style="background-color:white;"></body>
-<font size="4">
-  <font face="times new roman">
-<div class="row">
-  <div class="column left" style="background-color:#000);">
-     <center> <h2>About me</h2>  </center> 
-       <img src="skoranne_photo.jpeg" class="cover" width="400" height="600" />
-           <center>  <p class="view">Contact: <a href="sandeep.koranne@gmail.com">sandeep.koranne@gmail.com</a><br>
-                       <a href="https://github.com/skoranne">GitHub</a> |  <a href="https://www.linkedin.com/in/korannes">linkedin</a> |  
-                        </p> </center> 
-      </header>
-  </div>
-  
-  <div class="column right" style="background-color:#000);">
-  <div class='justify'>
-  <ul>
-    <h2>Relevant Experinces</h2>
-        <li> Technical Fellow at Siemens 
-        <li> Chief Scientist at Siemens
-    <p>
-    <h2>Research and articles</h2>
-    <h2>Awards</h2>
-      <li> Mentor for Students </li>
-    </p>
-  </ul>
-  </div>
-  </div>
-  </ul>
-  <ul>
-  <div class="column side">
-  </div>
-  </ul>
-</ul>
+<main id="main">
 
-<div class="
-  <center>
-  Copyright © 2021
-  </center>
-</div>
-</div>
-</font> 
-</font>
+<section id="home" class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="eyebrow">Electronic design automation · Algorithms · High-performance computing</p>
+      <h1>Sandeep Koranne</h1>
+      <p class="lede">I work on the algorithms behind chip design tools: computational geometry for layout,
+        graph theory and combinatorial optimization, parasitic extraction, test, and the parallel and GPU
+        programming that makes them run at full-chip scale.</p>
+      <p>Technical Fellow at Siemens, previously Chief Scientist at Mentor Graphics / Siemens EDA.
+        Author of two books and more than 50 peer-reviewed papers. Current research is on high-level
+        synthesis and physical design in Julia, formal proofs of design tools in Lean, and GPU computing.</p>
+      <p class="actions">
+        <a class="btn primary" href="#publications">Publications</a>
+        <a class="btn" href="#projects">Projects</a>
+        <a class="btn" href="https://github.com/skoranne" rel="me">GitHub</a>
+      </p>
+    </div>
+    <img class="avatar" src="avatar.jpg" width="240" height="240" alt="Sandeep Koranne">
+  </div>
+</section>
+
+<section id="research">
+  <div class="wrap">
+    <h2>Research background</h2>
+    <p class="section-lede">Twenty-five years of EDA research and product work, from embedded core test at Philips
+      Research to full-chip parasitic extraction at Mentor Graphics, with a steady side interest in discrete
+      mathematics and unusual parallel hardware.</p>
+
+    <div class="themes">
+      <article>
+        <h3>Layout and computational geometry</h3>
+        <p>Scanline Boolean operations, design rule checking, polygon fracturing and hole removal, spatial data
+          structures and hierarchy processing for multi-million edge layouts. Core Calibre DRC geometry,
+          the Calibre Auto-Waiver flow, Tanner HiPer Verify, mask data preparation in OASIS and GDSII.</p>
+      </article>
+      <article>
+        <h3>Parasitic extraction and electromagnetics</h3>
+        <p>Architecture and development of Calibre xACT: field-solver accuracy at full-chip throughput,
+          linear algebra kernels, power grid extraction, large resistive networks by low-distortion embedding,
+          sparse tensors for multi-dimensional electromagnetic analysis.</p>
+      </article>
+      <article>
+        <h3>System-on-chip test</h3>
+        <p>Embedded core test at Philips Research: reconfigurable core wrappers, and test scheduling
+          formulated as a network transportation problem, published in IEEE TCAD, IEEE TVLSI, JETTA and ITC.</p>
+      </article>
+      <article>
+        <h3>Parallel and high-performance computing</h3>
+        <p>SIMD, multi-core and distributed algorithms for EDA, from design rule checking on the PlayStation 2
+          vector units and the Cell Broadband Engine to PGAS layout analysis and today's GPUs.</p>
+      </article>
+      <article>
+        <h3>Graphs and combinatorics</h3>
+        <p>Enumeration of simple polytopes and diameter experiments towards the Hirsch conjecture
+          (with Anand Kulkarni), extremal graph problems, graph partitioning, streaming intersection graphs.</p>
+      </article>
+      <article>
+        <h3>Synthesis and numerical methods</h3>
+        <p>FPGA physical synthesis at Synplicity (placement, edge-disjoint path routing), and a later
+          MS in Mathematics on high-order finite difference methods for nonlinear optical media.</p>
+      </article>
+    </div>
+
+    <div class="two">
+      <div>
+        <h3 class="sub">Positions</h3>
+        <ol class="timeline">
+          <li><span class="when">Present</span><div><strong>Technical Fellow</strong>, Siemens</div></li>
+          <li><span class="when">2008 –</span><div><strong>Chief Scientist and Principal Key Expert</strong>, Mentor Graphics / Siemens EDA.
+            Principal Engineer on Calibre DRC (2008–2011), Software Architect for parasitic extraction (2011–2014), Chief Scientist from 2014.</div></li>
+          <li><span class="when">2004 – 2008</span><div><strong>Senior Staff Algorithms Developer</strong>, Synplicity. Lead architect of physical synthesis.</div></li>
+          <li><span class="when">2001 – 2004</span><div><strong>Senior Scientist</strong>, Tanner Research. Hierarchical layout verification.</div></li>
+          <li><span class="when">1999 – 2001</span><div><strong>Project Leader, embedded core test</strong>, Philips Research Laboratories, Eindhoven.</div></li>
+        </ol>
+      </div>
+      <div>
+        <h3 class="sub">Education</h3>
+        <ol class="timeline">
+          <li><span class="when">2019</span><div><strong>MS, Mathematics</strong>, Oregon State University</div></li>
+          <li><span class="when">1998</span><div><strong>M.Tech, VLSI Design, Tools and Technology</strong>, Indian Institute of Technology Delhi. Texas Instruments fellowship.</div></li>
+          <li><span class="when">1997</span><div><strong>B.E., Computer Science and Engineering</strong>, Maulana Azad College of Technology (now MANIT), Bhopal. University Gold Medal.</div></li>
+        </ol>
+        <h3 class="sub">Mentoring</h3>
+        <p class="small">Mentor for high school mathematics projects that reached the Intel International Science
+          and Engineering Fair: graph theory and locality sensitive hashing for DICOM image analysis (2012,
+          third place internationally) and the Erdős distance problem in modular elliptic space (2013).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="publications" class="alt">
+  <div class="wrap">
+    <h2>Publications</h2>
+
+    <div id="new-papers" hidden>
+      <h3 class="sub">New papers</h3>
+      <ol class="pubs" id="featured-list"></ol>
+    </div>
+
+    <h3 class="sub">Books</h3>
+    <ol class="pubs" id="book-list"></ol>
+
+    <h3 class="sub">Papers and theses</h3>
+    <div class="pub-tools">
+      <label class="search">
+        <span class="visually-hidden">Search publications</span>
+        <input id="pub-search" type="search" placeholder="Search title, author, venue" autocomplete="off">
+      </label>
+      <div class="chips" id="pub-topics" role="group" aria-label="Filter by topic"></div>
+    </div>
+    <p class="small" id="pub-count" aria-live="polite"></p>
+    <div id="pub-list"></div>
+    <noscript><p>The publication list is rendered from <a href="data/publications.js">data/publications.js</a>; enable JavaScript to see it here.</p></noscript>
+    <p class="small note">The list up to 2014 is partial. Patents: several US and international patents filed since 2008.</p>
+  </div>
+</section>
+
+<section id="projects">
+  <div class="wrap">
+    <h2>Projects</h2>
+    <p class="section-lede">Current research software, most of it in Julia. Open repositories are linked.</p>
+    <div class="cards" id="project-list"></div>
+    <details class="earlier">
+      <summary>Earlier software</summary>
+      <div class="cards" id="archive-list"></div>
+    </details>
+    <noscript><p>The project list is rendered from <a href="data/projects.js">data/projects.js</a>.</p></noscript>
+  </div>
+</section>
+
+<section id="contact" class="alt">
+  <div class="wrap">
+    <h2>Contact</h2>
+    <p>For questions about a paper, a project, or collaboration:</p>
+    <ul class="contact">
+      <li><a href="https://github.com/skoranne" rel="me">GitHub: skoranne</a></li>
+      <li><a href="https://www.linkedin.com/in/korannes" rel="me">LinkedIn: korannes</a></li>
+      <li><a href="https://juliaxls.ai">juliaxls.ai</a></li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">© <span id="year">2026</span> Sandeep Koranne</div>
+</footer>
+
+<script src="data/publications.js"></script>
+<script src="data/projects.js"></script>
+<script src="js/site.js"></script>
 </body>
 </html>
