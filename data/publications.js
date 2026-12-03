@@ -14,7 +14,11 @@
  *     link:     "https://doi.org/...",          // optional: DOI, arXiv, publisher page
  *     code:     "https://github.com/skoranne/...", // optional
  *     abstract: "One paragraph.",      // optional: shown when the entry is opened
- *     featured: true                   // optional: also listed under "New papers"
+ *     image:    "assets/img/2026-short-name.png",  // optional figure shown under the entry (with imageAlt)
+ *     featured: true,                  // optional: also listed under "New papers"
+ *     intro: ["Paragraph.", "..."],    // optional, featured entries: introduction shown in the "New papers" box;
+ *     highlights: [["Heading", "Text."]],  //   `code` in backticks is set in monospace
+ *     outro: "Closing sentence.", tags: ["LLM", "GPU"]
  *   },
  *
  * Only title, authors, venue and year are required.
@@ -27,10 +31,42 @@ window.TOPICS = {
   extraction:    "Parasitics and electromagnetics",
   hpc:           "Parallel and high-performance computing",
   combinatorics: "Graphs and combinatorics",
-  numerics:      "Numerical methods"
+  numerics:      "Numerical methods",
+  ml:            "Machine learning systems"
 };
 
 window.PUBLICATIONS = [
+  {
+    title: "Remarks around 50 lines of NESL: a short language-model inference engine, and where it meets Ollama",
+    authors: "S. Koranne",
+    venue: "Technical note",
+    year: 2026, type: "preprint", topics: ["ml", "hpc"],
+    pdf: "papers/2026-nesl-qwen50.pdf",
+    featured: true,
+    intro: [
+      "Most modern LLM inference stacks rely on massive, hand-tuned layers of Go, C++, custom CUDA kernels, and per-quantization specializations. Inspired by Alberty, Carstensen, and Funken\u2019s classic 1999 50-line finite element solver, we asked a different question: What happens when you express pure transformer mathematics in a 1990s nested data-parallel vector language and let classical vector compiler machinery do the heavy lifting?",
+      "Running Qwen2.5-7B-Instruct on an NVIDIA GB10 (128 GB LPDDR5x), our 50-line NESL program (`qwen50.nesl`) contains zero CUDA code, zero manual memory management, and zero weight-format conditionals\u2014yet matches or beats hand-engineered inference stacks right at the hardware memory-bandwidth ceiling:"
+    ],
+    highlights: [
+      ["4-Bit Decoding Parity (with 15% Less Memory Traffic)", "Hits 45.0 tokens/s (64 tokens) using `Q4_0` (4.0 GB/token), matching Ollama `Q4_K_M` (45.0 tokens/s, 4.7 GB/token) while reading 15% fewer bytes per token. With PolarQuant key compression enabled, throughput climbs to 45.8 tokens/s (64 tokens) and 44.5 tokens/s (1,024 tokens)\u2014edging out Ollama's 45.2 and 45.0 tokens/s."],
+      ["16-Bit Memory-Floor Performance", "Delivers 15.0 tokens/s in `BF16`, standing shoulder-to-shoulder with Modular MAX (16.1 tokens/s) and Ollama `F16` (16.3 tokens/s) with zero model-specific GPU kernels."],
+      ["Classical Vector Compiler Machinery (`NESL` \u2192 `VCODE` \u2192 `vx-cpp`)", "Flattens nested data parallelism into flat vector operations, fuses consecutive elementwise ops and gathers into runtime-compiled CUDA kernels (NVRTC), and lowers matrix-vector products into tiled, warp-scheduled GEMV kernels (`dp4a` int8 activations, block-per-row scheduling, and tuned FP32/FMA pipes)."],
+      ["Zero-Copy Execution & 96.4% GPU Utilization", "Proves KV-cache index writes are injective for in-place updates without buffer copies and keeps derived token IDs strictly device-resident\u2014eliminating per-step host read-backs and keeping the GB10 GPU busy 96.4% of the time."]
+    ],
+    outro: "You don\u2019t need tens of thousands of lines of brittle, architecture-specific GPU glue code to run modern LLMs at hardware speed. Classical vector compilers already solved the hard part decades ago.",
+    tags: ["LLM", "Compilers", "GPU computing", "NVIDIA GB10", "NESL", "Ollama", "Modular MAX", "Qwen"],
+    abstract: "Alberty, Carstensen and Funken showed in 1999 that a complete finite element solver fits in about 50 lines of Matlab once the right data structures and the right vectorised operations are chosen, and that such a short program is the best way to explain what a finite element code does. This note applies the same idea to large-language-model inference. Fifty lines of NESL, a nested data-parallel language, run greedy decoding of Qwen2.5-7B-Instruct on an NVIDIA GB10. They hold the whole forward pass, the key\u2013value cache and the decode loop. The program names no GPU construct: kernels, fusion, the choice of matrix\u2013vector kernel, 4-bit weights and device placement come from the NESL compiler and the VCODE runtime. We explain the program line by line, map every part of it onto the corresponding part of Ollama, and report its speed: 45.0 tokens/s with 4-bit weights, against 45.0 for Ollama's Q4_K_M model on the same machine, and 15.0 tokens/s with BF16 weights, against 16.3 for Ollama F16."
+  },
+  {
+    title: "Reimplementing VCODE and CVL for NESL: Fortran, Julia, and CUDA Runtimes, with @nesl in Julia, and a Case for Nested Data Parallelism",
+    authors: "S. Koranne",
+    venue: "Technical report, 85 pages",
+    year: 2026, type: "preprint", topics: ["hpc", "ml"],
+    pdf: "papers/2026-nesl-vcode-reimpl.pdf",
+    featured: true,
+    tags: ["NESL", "VCODE", "Compilers", "Fortran", "Julia", "CUDA"],
+    abstract: "Nested data parallelism (NDP), as realized in NESL, offers a concise, portable model for irregular parallel computation: programmers write nested sequence comprehensions, and a flattening compiler produces vector code (VCODE) executed by a vector runtime (CVL). This paper documents a modern reimplementation of the NESL back end: new VCODE/CVL-style runtimes in modern Fortran (primary, with CPU/OpenMP and GPU-oriented paths), C++/CUDA (with ISPC/JIT fusion work), and Julia (KernelAbstractions/CUDA.jl paths), together with a shared front end. We describe architecture, semantics, and verification against the historical reference interpreter, report end-to-end execution of NESL programs through the new back end, and present a Julia @nesl macro that brings NESL-style flattened nested parallelism into plain Julia without emitting VCODE. We argue for NDP through language features, worked examples, and measured runtimes, and we provide a detailed mapping from Fortran array intrinsics to VCODE/VCODE-X operations, including examples, proposals for complex numeric types, and discussion of elemental math in VCODE."
+  },
   {
     title: "High-Order Finite Difference Methods for Nonlinear Optical Media",
     authors: "S. Koranne",
@@ -211,6 +247,14 @@ window.PUBLICATIONS = [
 ];
 
 window.BOOKS = [
+  {
+    title: "Practical Programming on the Blackwell GPU",
+    authors: "S. Koranne",
+    venue: "Draft of December 1, 2026, 721 pages. A GPU reading of Practical Programming on the Cell Broadband Engine, measured on four machines",
+    year: 2026, type: "book",
+    pdf: "papers/2026-blackwell-gpu-book-draft.pdf",
+    code: "https://github.com/skoranne/ProgrammingTheBlackwellGPU"
+  },
   {
     title: "Open Source Tools for Scientists and Engineers",
     authors: "S. Koranne",

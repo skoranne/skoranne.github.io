@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sandeep Koranne: research in EDA, algorithms and high-performance computing</title>
 <meta name="description" content="Research of Sandeep Koranne: electronic design automation, computational geometry, SoC test, parallel computing and combinatorics. Publications, books and current projects.">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="dark light">
 <script>
-  /* Theme before first paint: saved choice, else the system setting. */
+  /* Theme before first paint: dark (the juliaxls.ai palette) unless light was chosen. */
   (function () {
     var t = null;
     try { t = localStorage.getItem("theme"); } catch (e) {}
@@ -21,7 +21,7 @@
 
 <header class="top">
   <div class="wrap top-row">
-    <a class="brand" href="#home">Sandeep Koranne</a>
+    <a class="brand" href="#home"><span class="brand-badge" aria-hidden="true">SK</span>Sandeep Koranne</a>
     <nav aria-label="Sections">
       <a href="#research">Research</a>
       <a href="#publications">Publications</a>
@@ -39,26 +39,35 @@
 <section id="home" class="hero">
   <div class="wrap hero-grid">
     <div>
-      <p class="eyebrow">Electronic design automation · Algorithms · High-performance computing</p>
-      <h1>Sandeep Koranne</h1>
-      <p class="lede">I work on the algorithms behind chip design tools: computational geometry for layout,
+      <p class="hero-badge"><span class="pulse-dot"></span>EDA · Algorithms · High-performance computing</p>
+      <h1>Sandeep <span class="gradient-text">Koranne</span></h1>
+      <p class="lede">I work on the <span class="gradient-text">algorithms behind chip design tools</span>: computational geometry for layout,
         graph theory and combinatorial optimization, parasitic extraction, test, and the parallel and GPU
         programming that makes them run at full-chip scale.</p>
-      <p>Technical Fellow at Siemens, previously Chief Scientist at Mentor Graphics / Siemens EDA.
-        Author of two books and more than 50 peer-reviewed papers. Current research is on high-level
+      <p class="bio">Technical Fellow at Siemens, previously Chief Scientist at Mentor Graphics / Siemens EDA.
+        Author of two Springer books, a third in draft, and more than 50 peer-reviewed papers. Current research is on high-level
         synthesis and physical design in Julia, formal proofs of design tools in Lean, and GPU computing.</p>
       <p class="actions">
-        <a class="btn primary" href="#publications">Publications</a>
+        <a class="btn primary" href="#publications">New papers</a>
         <a class="btn" href="#projects">Projects</a>
         <a class="btn" href="https://github.com/skoranne" rel="me">GitHub</a>
       </p>
     </div>
-    <img class="avatar" src="avatar.jpg" width="240" height="240" alt="Sandeep Koranne">
+    <div class="avatar-ring"><img class="avatar" src="avatar.jpg" width="240" height="240" alt="Sandeep Koranne"></div>
+  </div>
+  <div class="wrap">
+    <div class="metrics">
+      <div class="metric"><b>50+</b><span>peer-reviewed papers</span></div>
+      <div class="metric"><b>3</b><span>books, two with Springer</span></div>
+      <div class="metric"><b>25+</b><span>years in EDA research</span></div>
+      <div class="metric"><b id="n-projects">11</b><span>active research projects</span></div>
+    </div>
   </div>
 </section>
 
 <section id="research">
   <div class="wrap">
+    <p class="kicker">01 / Background</p>
     <h2>Research background</h2>
     <p class="section-lede">Twenty-five years of EDA research and product work, from embedded core test at Philips
       Research to full-chip parasitic extraction at Mentor Graphics, with a steady side interest in discrete
@@ -66,33 +75,39 @@
 
     <div class="themes">
       <article>
+        <span class="n">01</span>
         <h3>Layout and computational geometry</h3>
         <p>Scanline Boolean operations, design rule checking, polygon fracturing and hole removal, spatial data
           structures and hierarchy processing for multi-million edge layouts. Core Calibre DRC geometry,
           the Calibre Auto-Waiver flow, Tanner HiPer Verify, mask data preparation in OASIS and GDSII.</p>
       </article>
       <article>
+        <span class="n">02</span>
         <h3>Parasitic extraction and electromagnetics</h3>
         <p>Architecture and development of Calibre xACT: field-solver accuracy at full-chip throughput,
           linear algebra kernels, power grid extraction, large resistive networks by low-distortion embedding,
           sparse tensors for multi-dimensional electromagnetic analysis.</p>
       </article>
       <article>
+        <span class="n">03</span>
         <h3>System-on-chip test</h3>
         <p>Embedded core test at Philips Research: reconfigurable core wrappers, and test scheduling
           formulated as a network transportation problem, published in IEEE TCAD, IEEE TVLSI, JETTA and ITC.</p>
       </article>
       <article>
+        <span class="n">04</span>
         <h3>Parallel and high-performance computing</h3>
         <p>SIMD, multi-core and distributed algorithms for EDA, from design rule checking on the PlayStation 2
           vector units and the Cell Broadband Engine to PGAS layout analysis and today's GPUs.</p>
       </article>
       <article>
+        <span class="n">05</span>
         <h3>Graphs and combinatorics</h3>
         <p>Enumeration of simple polytopes and diameter experiments towards the Hirsch conjecture
           (with Anand Kulkarni), extremal graph problems, graph partitioning, streaming intersection graphs.</p>
       </article>
       <article>
+        <span class="n">06</span>
         <h3>Synthesis and numerical methods</h3>
         <p>FPGA physical synthesis at Synplicity (placement, edge-disjoint path routing), and a later
           MS in Mathematics on high-order finite difference methods for nonlinear optical media.</p>
@@ -103,20 +118,20 @@
       <div>
         <h3 class="sub">Positions</h3>
         <ol class="timeline">
-          <li><span class="when">Present</span><div><strong>Technical Fellow</strong>, Siemens</div></li>
-          <li><span class="when">2008 –</span><div><strong>Chief Scientist and Principal Key Expert</strong>, Mentor Graphics / Siemens EDA.
-            Principal Engineer on Calibre DRC (2008–2011), Software Architect for parasitic extraction (2011–2014), Chief Scientist from 2014.</div></li>
-          <li><span class="when">2004 – 2008</span><div><strong>Senior Staff Algorithms Developer</strong>, Synplicity. Lead architect of physical synthesis.</div></li>
-          <li><span class="when">2001 – 2004</span><div><strong>Senior Scientist</strong>, Tanner Research. Hierarchical layout verification.</div></li>
-          <li><span class="when">1999 – 2001</span><div><strong>Project Leader, embedded core test</strong>, Philips Research Laboratories, Eindhoven.</div></li>
+          <li><span class="when">Present</span><strong>Technical Fellow</strong>, Siemens</li>
+          <li><span class="when">2008 –</span><strong>Chief Scientist and Principal Key Expert</strong>, Mentor Graphics / Siemens EDA.
+            Principal Engineer on Calibre DRC (2008–2011), Software Architect for parasitic extraction (2011–2014), Chief Scientist from 2014.</li>
+          <li><span class="when">2004 – 2008</span><strong>Senior Staff Algorithms Developer</strong>, Synplicity. Lead architect of physical synthesis.</li>
+          <li><span class="when">2001 – 2004</span><strong>Senior Scientist</strong>, Tanner Research. Hierarchical layout verification.</li>
+          <li><span class="when">1999 – 2001</span><strong>Project Leader, embedded core test</strong>, Philips Research Laboratories, Eindhoven.</li>
         </ol>
       </div>
       <div>
         <h3 class="sub">Education</h3>
         <ol class="timeline">
-          <li><span class="when">2019</span><div><strong>MS, Mathematics</strong>, Oregon State University</div></li>
-          <li><span class="when">1998</span><div><strong>M.Tech, VLSI Design, Tools and Technology</strong>, Indian Institute of Technology Delhi. Texas Instruments fellowship.</div></li>
-          <li><span class="when">1997</span><div><strong>B.E., Computer Science and Engineering</strong>, Maulana Azad College of Technology (now MANIT), Bhopal. University Gold Medal.</div></li>
+          <li><span class="when">2019</span><strong>MS, Mathematics</strong>, Oregon State University</li>
+          <li><span class="when">1998</span><strong>M.Tech, VLSI Design, Tools and Technology</strong>, Indian Institute of Technology Delhi. Texas Instruments fellowship.</li>
+          <li><span class="when">1997</span><strong>B.E., Computer Science and Engineering</strong>, Maulana Azad College of Technology (now MANIT), Bhopal. University Gold Medal.</li>
         </ol>
         <h3 class="sub">Mentoring</h3>
         <p class="small">Mentor for high school mathematics projects that reached the Intel International Science
@@ -129,10 +144,11 @@
 
 <section id="publications" class="alt">
   <div class="wrap">
+    <p class="kicker">02 / Papers and books</p>
     <h2>Publications</h2>
 
     <div id="new-papers" hidden>
-      <h3 class="sub">New papers</h3>
+      <h3 class="sub"><span class="pulse-dot"></span>New papers</h3>
       <ol class="pubs" id="featured-list"></ol>
     </div>
 
@@ -156,6 +172,7 @@
 
 <section id="projects">
   <div class="wrap">
+    <p class="kicker">03 / Research software</p>
     <h2>Projects</h2>
     <p class="section-lede">Current research software, most of it in Julia. Open repositories are linked.</p>
     <div class="cards" id="project-list"></div>
@@ -169,13 +186,14 @@
 
 <section id="contact" class="alt">
   <div class="wrap">
+    <p class="kicker">04 / Get in touch</p>
     <h2>Contact</h2>
     <p>For questions about a paper, a project, or collaboration:</p>
     <ul class="contact">
-      <li><a href="mailto:sandeep.koranne@gmail.com">sandeep.koranne@gmail.com</a></li>
-      <li><a href="https://github.com/skoranne" rel="me">GitHub: skoranne</a></li>
-      <li><a href="https://www.linkedin.com/in/korannes" rel="me">LinkedIn: korannes</a></li>
-      <li><a href="https://juliaxls.ai">juliaxls.ai</a></li>
+      <li><a href="mailto:sandeep.koranne@gmail.com"><small>Email</small>sandeep.koranne@gmail.com</a></li>
+      <li><a href="https://github.com/skoranne" rel="me"><small>GitHub</small>skoranne</a></li>
+      <li><a href="https://www.linkedin.com/in/korannes" rel="me"><small>LinkedIn</small>korannes</a></li>
+      <li><a href="https://juliaxls.ai"><small>Project</small>juliaxls.ai</a></li>
     </ul>
   </div>
 </section>

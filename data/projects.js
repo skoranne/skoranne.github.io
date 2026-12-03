@@ -7,6 +7,7 @@
  *     text:    "Two or three sentences.",
  *     tags:    ["Julia", "EDA"],
  *     links:   [{ label: "Code", url: "https://github.com/skoranne/..." }],
+ *     image:   "assets/img/name.png",   // optional picture (file in assets/img/ or a full URL), with imageAlt
  *     status:  "active"        // active | archive  (archive = earlier work, shown under "Earlier software")
  *   }
  *
@@ -18,6 +19,8 @@ window.PROJECTS = [
     tagline: "High-level synthesis and physical design in Julia, from a function to a routed block.",
     text: "A Bluespec-style HLS framework: Julia functions and guarded atomic rules are type-inferred, scheduled by ILP and lowered through Google XLS IR to Verilog. The same code base carries a SystemVerilog front end, logic equivalence checking, ATPG and scan insertion, gate-level simulation on CPU and GPU, placement, clock-tree synthesis and detailed routing, with Lean 4 proofs of the scheduling and crossing properties.",
     tags: ["Julia", "HLS", "Physical design", "Lean 4", "SKY130 / ASAP7"],
+    image: "https://juliaxls.ai/assets/img/02-3dic-ai-soc-interposer-codesign.png",
+    imageAlt: "JuliaXLS System Architect: 2D floorplan and 3D interposer stacking of an AI RISC-V SoC",
     links: [
       { label: "juliaxls.ai", url: "https://juliaxls.ai" },
       { label: "Live demo (login)", url: "https://demo.juliaxls.ai" }
@@ -57,11 +60,14 @@ window.PROJECTS = [
     status: "active"
   },
   {
-    name: "Programming the Blackwell GPU",
-    tagline: "ISO Fortran language features that map well onto the GPU.",
-    text: "A book in progress with nvfortran experiments on the GB10 Blackwell (DGX Spark): problems chosen to show which standard-language constructs the compiler offloads well, with benchmarks. It continues the line of Practical Computing on the Cell Broadband Engine.",
-    tags: ["Fortran", "GPU", "Book"],
-    links: [{ label: "Code", url: "https://github.com/skoranne/ProgrammingTheBlackwellGPU" }],
+    name: "Practical Programming on the Blackwell GPU",
+    tagline: "A book: the Cell Broadband Engine problems, chapter by chapter, on graphics processors.",
+    text: "A draft of 721 pages that converts Practical Computing on the Cell Broadband Engine (Springer, 2009) to GPUs. The text is new; the structure, the problems and their order follow the original. Programs are measured on four machines, among them the GB10 Blackwell (DGX Spark), with ISO Fortran, Julia and CUDA.",
+    tags: ["Fortran", "Julia", "CUDA", "GPU", "Book"],
+    links: [
+      { label: "Book (PDF)", url: "papers/2026-blackwell-gpu-book-draft.pdf" },
+      { label: "Code", url: "https://github.com/skoranne/ProgrammingTheBlackwellGPU" }
+    ],
     status: "active"
   },
   {
@@ -77,7 +83,10 @@ window.PROJECTS = [
     tagline: "Nested data parallelism on current hardware.",
     text: "Re-implementations of the NESL back end, the VCODE interpreter and the CVL vector library in C++/CUDA, Fortran, Julia and XLA/JAX behind one front end, with a differential test corpus and a Julia NESL front end.",
     tags: ["C++", "CUDA", "Fortran", "Julia", "Data parallelism"],
-    links: [],
+    links: [
+      { label: "Compiler paper (PDF)", url: "papers/2026-nesl-vcode-reimpl.pdf" },
+      { label: "50 lines of NESL (PDF)", url: "papers/2026-nesl-qwen50.pdf" }
+    ],
     status: "active"
   },
   {

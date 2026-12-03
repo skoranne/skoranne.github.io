@@ -25,8 +25,7 @@
   /* ---- theme ---- */
   var root = document.documentElement;
   document.getElementById("theme").addEventListener("click", function () {
-    var cur = root.getAttribute("data-theme") ||
-      (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    var cur = root.getAttribute("data-theme") || "dark";
     var next = cur === "dark" ? "light" : "dark";
     root.setAttribute("data-theme", next);
     try { localStorage.setItem("theme", next); } catch (e) {}
@@ -36,7 +35,28 @@
   /* ---- publications ---- */
   var TYPE_LABEL = { journal: "Journal", conference: "", poster: "Poster", preprint: "Preprint", thesis: "Thesis", book: "Book" };
 
-  function pubItem(p) {
+  /* Text with `code` spans. */
+  function rich(tag, cls, text) {
+    var n = el(tag, cls ? { "class": cls } : null);
+    String(text).split("`").forEach(function (part, i) {
+      if (part) n.appendChild(i % 2 ? el("code", { text: part }) : document.createTextNode(part));
+    });
+    return n;
+  }
+  function pubIntro(p) {
+    var box = el("div", { "class": "pub-intro" });
+    (p.intro || []).forEach(function (t) { box.appendChild(rich("p", null, t)); });
+    if (p.highlights) {
+      box.appendChild(el("ul", { "class": "highlights" }, p.highlights.map(function (h) {
+        return el("li", null, [rich("strong", null, h[0]), rich("span", null, h[1])]);
+      })));
+    }
+    if (p.outro) box.appendChild(rich("p", "outro", p.outro));
+    if (p.tags) box.appendChild(el("ul", { "class": "tags" }, p.tags.map(function (t) { return el("li", { text: t }); })));
+    return box;
+  }
+
+  function pubItem(p, full) {
     var links = el("div", { "class": "pub-links" });
     var label = TYPE_LABEL[p.type];
     if (label) links.appendChild(el("span", { "class": "badge", text: label }));
@@ -55,6 +75,11 @@
       meta,
       links.childNodes.length ? links : null
     ]);
+    if (full && (p.intro || p.highlights)) item.appendChild(pubIntro(p));
+    else if (full && p.tags) item.appendChild(el("ul", { "class": "tags" }, p.tags.map(function (t) { return el("li", { text: t }); })));
+    if (p.image) {
+      item.appendChild(el("figure", { "class": "pub-figure" }, [el("img", { src: p.image, alt: p.imageAlt || "", loading: "lazy" })]));
+    }
     if (p.abstract) {
       item.appendChild(el("details", null, [
         el("summary", { text: "Abstract" }),
@@ -69,7 +94,7 @@
   var featured = PUBS.filter(function (p) { return p.featured; });
   if (featured.length) {
     var fl = document.getElementById("featured-list");
-    featured.forEach(function (p) { fl.appendChild(pubItem(p)); });
+    featured.forEach(function (p) { fl.appendChild(pubItem(p, true)); });
     document.getElementById("new-papers").hidden = false;
   }
 
@@ -125,17 +150,23 @@
   function projectCard(p, lead) {
     var tags = el("ul", { "class": "tags" }, (p.tags || []).map(function (t) { return el("li", { text: t }); }));
     var links = el("div", { "class": "card-links" }, (p.links || []).map(function (l) { return link(l.label, l.url); }));
-    return el("article", { "class": "card" + (lead ? " lead" : "") }, [
+    var body = [
       el("h3", { text: p.name }),
       el("p", { "class": "tagline", text: p.tagline }),
       el("p", { "class": "text", text: p.text }),
       tags,
       (p.links || []).length ? links : null
-    ]);
+    ];
+    var img = p.image ? el("a", { "class": "card-image", href: (p.links && p.links[0] && p.links[0].url) || p.image, rel: "noopener" },
+      [el("img", { src: p.image, alt: p.imageAlt || "", loading: "lazy" })]) : null;
+    if (lead && img) return el("article", { "class": "card lead has-image" }, [el("div", { "class": "body" }, body), img]);
+    return el("article", { "class": "card" + (lead ? " lead" : "") }, img ? [img].concat(body) : body);
   }
   var active = document.getElementById("project-list");
   var archive = document.getElementById("archive-list");
   var first = true;
+  var np = document.getElementById("n-projects");
+  if (np) np.textContent = PROJECTS.filter(function (p) { return p.status !== "archive"; }).length;
   PROJECTS.forEach(function (p) {
     if (p.status === "archive") archive.appendChild(projectCard(p, false));
     else { active.appendChild(projectCard(p, first)); first = false; }
