@@ -29,6 +29,7 @@
       <a href="#story">Story</a>
       <a href="#results">Results</a>
       <a href="#how">How it works</a>
+      <a href="#download">Download</a>
       <a href="index.html#publications">All papers</a>
     </nav>
     <button id="theme" class="theme" type="button" aria-label="Switch between light and dark theme" title="Light / dark">
@@ -49,6 +50,7 @@
         NVIDIA GB10 at the speed of Ollama. The program contains no GPU code.</p>
       <p class="actions">
         <a class="btn primary" href="papers/2026-nesl-qwen50.pdf">Read the paper (PDF)</a>
+        <a class="btn" href="#download">Download the binary</a>
         <a class="btn" href="papers/2026-nesl-vcode-reimpl.pdf">The compiler and runtime (PDF)</a>
         <a class="btn" href="https://www.linkedin.com/in/korannes/" rel="me noopener">Connect on LinkedIn</a>
       </p>
@@ -269,7 +271,52 @@
   </div>
 </section>
 
-<section>
+<section id="download">
+  <div class="wrap">
+    <p class="kicker">Try it</p>
+    <h2>Download for the NVIDIA GB10</h2>
+    <p class="section-lede">A binary evaluation release of the engine and the <code>vx-cpp</code> runtime for
+      aarch64 Linux. It does one thing: greedy, batch-one decoding of Qwen2.5-Instruct (3B or 7B) from the model's
+      own safetensors files, with BF16 or 4-bit weights. It is not a server and not a replacement for Ollama.</p>
+
+    <div class="feature download">
+      <div>
+        <h3>qwen50-nesl 0.1 · linux-aarch64</h3>
+        <p class="actions">
+          <a class="btn primary" href="https://github.com/skoranne/skoranne.github.io/releases/download/qwen50-nesl-0.1/qwen50-nesl-0.1-linux-aarch64.tar.gz">Download (.tar.gz, 3.5 MB)</a>
+          <a class="btn" href="https://github.com/skoranne/skoranne.github.io/releases/tag/qwen50-nesl-0.1" rel="noopener">Release notes</a>
+        </p>
+        <p class="small sha">SHA-256 <code>91bcfd2a289c4f1f46d00b91ddf0cd819348fcb2ea7a8545e81a3d47a32bf4b7</code></p>
+        <ul class="req">
+          <li>NVIDIA GB10 (DGX Spark) or another aarch64 Linux machine with a Blackwell GPU; built on Ubuntu 24.04</li>
+          <li>CUDA 13 toolkit (<code>libnvrtc.so.13</code>) and the NVIDIA driver</li>
+          <li>Python 3 with <code>tokenizers</code> (and <code>numpy</code> for 4-bit)</li>
+          <li>A Qwen2.5-Instruct snapshot from Hugging Face; weights are not included</li>
+        </ul>
+        <p class="small">Binary only, for evaluation and benchmarking; no source code in this release. Licence and
+          third-party notices are in the archive.</p>
+      </div>
+      <div>
+<pre class="code"><code>tar xzf qwen50-nesl-0.1-linux-aarch64.tar.gz
+cd qwen50-nesl-0.1-linux-aarch64
+
+# 4-bit weights, 64 tokens
+./qwen50 &lt;Qwen2.5-7B-Instruct snapshot&gt; --q4 --ngen 64
+
+# PolarQuant key cache
+./qwen50 &lt;snapshot&gt; --q4 --polar --ngen 256
+
+# the 50-line program of the paper, BF16
+./qwen50 &lt;snapshot&gt; --ngen 64 --fifty</code></pre>
+        <p class="small">Measured with this package on an idle GB10, 64 tokens, Qwen2.5-7B: 43.1 to 46.2 tokens/s
+          with 4-bit weights over three runs, 45.2 with PolarQuant, 15.0 with BF16. Another job on the GPU or
+          the CPU lowers it.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
   <div class="wrap">
     <p class="kicker">Read more</p>
     <h2>Papers and book</h2>

@@ -84,3 +84,13 @@ pre.code .ln { color: #64748b; display: inline-block; width: 1.6em; user-select:
   .bars { padding: 6px 16px 16px; }
   .feature { padding: 18px; }
 }
+
+/* Download */
+.feature.download { align-items: start; margin-top: 26px; }
+.feature.download h3 { font-family: var(--mono); font-size: 1.05rem; }
+.feature.download .actions { margin: 16px 0 12px; }
+.sha code { font-size: 0.72rem; overflow-wrap: anywhere; }
+.req { margin: 14px 0; padding-left: 1.1em; font-size: 0.93rem; color: var(--text-muted); }
+.req li { margin: 4px 0; }
+.feature.download pre.code { font-size: 0.8rem; }
+.feature > div { min-width: 0; }
