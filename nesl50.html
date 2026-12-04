@@ -149,6 +149,28 @@
       own counters. With 4-bit weights the 50 lines decode as fast as Ollama over 64 tokens and reach 96% of it over
       256 tokens, reading 15% fewer bytes per token. With 16-bit weights NESL reaches 91% of Ollama and MAX.</p>
 
+    <h3 id="max" style="margin-top:34px">Since the paper: against Modular MAX 26.7</h3>
+    <p class="section-lede">The current program runs the prompt as one block. Same model, GPU, 40-token chat prompt and
+      greedy decoding; medians of 7 interleaved runs after a warm-up, 3 December 2026. Tokens/s at 64 / 256 / 1024
+      generated tokens.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Engine</th><th>Weights</th><th class="num">Prefill tok/s</th><th class="num">Decode tok/s</th></tr>
+        </thead>
+        <tbody>
+          <tr class="ours"><td>NESL</td><td>BF16</td><td class="num">116 / 108 / 119</td><td class="num">15.08 / 14.95 / 15.20</td></tr>
+          <tr><td>Modular MAX 26.7, default</td><td>BF16</td><td class="num">72 / 62 / 74</td><td class="num">16.08 / 14.59 / 16.15</td></tr>
+          <tr class="ours"><td>NESL</td><td>Q4_0</td><td class="num">445 / 436 / 447</td><td class="num">46.8 / 44.6 / 43.9</td></tr>
+          <tr><td>Modular MAX 26.7</td><td>4-bit</td><td class="num">not supported</td><td class="num">not supported</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small">On the same BF16 weights, NESL prefill is about 1.6 times that of MAX in its default configuration;
+      MAX decodes about 6% faster at 64 and 1024 tokens. With its graph-capture option MAX's prefill varied from run
+      to run (medians 158 / 45 / 45). MAX 26.7 rejects 4-bit weights for this model on the GB10. The 64- and 256-token
+      runs were made with other jobs on the CPU.</p>
+
     <div class="themes">
       <article>
         <span class="n">with PolarQuant key cache</span>
@@ -170,6 +192,12 @@
           From the <a href="papers/2026-nesl-vcode-reimpl.pdf">compiler report</a>, Table 20.</p>
       </article>
       <article>
+        <span class="n">same BF16 weights</span>
+        <h3>Prefill 1.6x Modular MAX</h3>
+        <p>With the prompt run as one block, NESL prefills Qwen2.5-7B at 108 to 119 tokens/s against 62 to 74 for
+          MAX 26.7 in its default configuration. <a href="#max">Table and conditions</a>.</p>
+      </article>
+      <article>
         <span class="n">blackwell</span>
         <h3>cuTile, TMA, FMA</h3>
         <p>The runtime dispatches fused programs to tile-centric kernels (cuTile / TMA on Blackwell sm_121),
@@ -178,9 +206,9 @@
       <article>
         <span class="n">what is still open</span>
         <h3>Prefill and long generations</h3>
-        <p>The program runs the prompt one token at a time, so prefill is 45 tokens/s against Ollama's 1728.
-          At 256 tokens, attention over the full FP64 cache costs 6% of a step. Both are in the program,
-          not the runtime.</p>
+        <p>In the paper the prompt runs one token at a time: prefill 45 tokens/s. Run as one block it is now about
+          445 tokens/s with 4-bit weights, still behind Ollama's 1728. BF16 decoding is 6% behind MAX, and at
+          256 tokens attention over the full FP64 cache costs 6% of a step.</p>
       </article>
     </div>
   </div>
@@ -281,12 +309,12 @@
 
     <div class="feature download">
       <div>
-        <h3>qwen50-nesl 0.1 · linux-aarch64</h3>
+        <h3>qwen50-nesl 0.2 · linux-aarch64</h3>
         <p class="actions">
-          <a class="btn primary" href="https://github.com/skoranne/skoranne.github.io/releases/download/qwen50-nesl-0.1/qwen50-nesl-0.1-linux-aarch64.tar.gz">Download (.tar.gz, 3.5 MB)</a>
-          <a class="btn" href="https://github.com/skoranne/skoranne.github.io/releases/tag/qwen50-nesl-0.1" rel="noopener">Release notes</a>
+          <a class="btn primary" href="https://github.com/skoranne/skoranne.github.io/releases/download/qwen50-nesl-0.2/qwen50-nesl-0.2-linux-aarch64.tar.gz">Download (.tar.gz, 3.5 MB)</a>
+          <a class="btn" href="https://github.com/skoranne/skoranne.github.io/releases/tag/qwen50-nesl-0.2" rel="noopener">Release notes</a>
         </p>
-        <p class="small sha">SHA-256 <code>91bcfd2a289c4f1f46d00b91ddf0cd819348fcb2ea7a8545e81a3d47a32bf4b7</code></p>
+        <p class="small sha">SHA-256 <code>9c49c636f84b7c29f4365d4b9dd850f63d74d49a6f3b76dbead6e7ebd545e108</code></p>
         <ul class="req">
           <li>NVIDIA GB10 (DGX Spark) or another aarch64 Linux machine with a Blackwell GPU; built on Ubuntu 24.04</li>
           <li>CUDA 13 toolkit (<code>libnvrtc.so.13</code>) and the NVIDIA driver</li>
@@ -297,8 +325,8 @@
           third-party notices are in the archive.</p>
       </div>
       <div>
-<pre class="code"><code>tar xzf qwen50-nesl-0.1-linux-aarch64.tar.gz
-cd qwen50-nesl-0.1-linux-aarch64
+<pre class="code"><code>tar xzf qwen50-nesl-0.2-linux-aarch64.tar.gz
+cd qwen50-nesl-0.2-linux-aarch64
 
 # 4-bit weights, 64 tokens
 ./qwen50 &lt;Qwen2.5-7B-Instruct snapshot&gt; --q4 --ngen 64
@@ -308,9 +336,10 @@ cd qwen50-nesl-0.1-linux-aarch64
 
 # the 50-line program of the paper, BF16
 ./qwen50 &lt;snapshot&gt; --ngen 64 --fifty</code></pre>
-        <p class="small">Measured with this package on an idle GB10, 64 tokens, Qwen2.5-7B: 43.1 to 46.2 tokens/s
-          with 4-bit weights over three runs, 45.2 with PolarQuant, 15.0 with BF16. Another job on the GPU or
-          the CPU lowers it.</p>
+        <p class="small">Measured with this package on a GB10 with other jobs on the CPU, 64 tokens, Qwen2.5-7B:
+          43.8 tokens/s with 4-bit weights (prefill 432), 45.9 with PolarQuant, 14.1 to 14.8 with BF16. The first
+          run of a model compiles its kernels and is slower. Version 0.2 runs the prompt as one block; the
+          50-line program (<code>--fifty</code>) runs it one token at a time.</p>
       </div>
     </div>
   </div>
